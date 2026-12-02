@@ -16,6 +16,7 @@ import '../../nucleo/componentes/tarjeta_app.dart';
 import '../../nucleo/tema/tema_app.dart';
 import '../../nucleo/utilidades/formateadores.dart';
 import '../../nucleo/utilidades/textos.dart';
+import '../../nucleo/utilidades/traducciones.dart';
 
 // ───────── Stickers rápidos (emojis grandes, sin texto) ─────────
 const _stickers = <String>[
@@ -34,15 +35,15 @@ class _Fondo {
   final bool puntos;
 }
 
-const _fondos = <_Fondo>[
-  _Fondo('Clásico', [Color(0xFFF2F7FE), Color(0xFFF2F7FE)]),
-  _Fondo('Océano', [Color(0xFFD9EEFF), Color(0xFFBFE3FF)]),
-  _Fondo('Atardecer', [Color(0xFFFFE6D5), Color(0xFFFFD1E0)]),
-  _Fondo('Menta', [Color(0xFFDDF7EF), Color(0xFFC4EFE0)]),
-  _Fondo('Lavanda', [Color(0xFFE8E2FF), Color(0xFFD3CBFA)]),
-  _Fondo('Noche', [Color(0xFF0A3175), Color(0xFF05245A)]),
-  _Fondo('Puntos', [Color(0xFFF2F7FE), Color(0xFFE6F0FD)], puntos: true),
-  _Fondo('Arena', [Color(0xFFFFF4DC), Color(0xFFFFE9B8)]),
+List<_Fondo> get _fondos => <_Fondo>[
+  _Fondo('Clásico'.tr, [Color(0xFFF2F7FE), Color(0xFFF2F7FE)]),
+  _Fondo('Océano'.tr, [Color(0xFFD9EEFF), Color(0xFFBFE3FF)]),
+  _Fondo('Atardecer'.tr, [Color(0xFFFFE6D5), Color(0xFFFFD1E0)]),
+  _Fondo('Menta'.tr, [Color(0xFFDDF7EF), Color(0xFFC4EFE0)]),
+  _Fondo('Lavanda'.tr, [Color(0xFFE8E2FF), Color(0xFFD3CBFA)]),
+  _Fondo('Noche'.tr, [Color(0xFF0A3175), Color(0xFF05245A)]),
+  _Fondo('Puntos'.tr, [Color(0xFFF2F7FE), Color(0xFFE6F0FD)], puntos: true),
+  _Fondo('Arena'.tr, [Color(0xFFFFF4DC), Color(0xFFFFE9B8)]),
 ];
 
 class _PuntosPainter extends CustomPainter {
@@ -157,7 +158,7 @@ class _EstadoListaChats extends State<PantallaListaChats> {
     if (!s.toggleAnclarChat(t.id)) {
       ScaffoldMessenger.of(context).showSnackBar(
         avisoSnack(
-          content: const Text('Solo puedes anclar 3 chats'),
+          content: Text('Solo puedes anclar 3 chats'.tr),
           tipo: TipoToast.advertencia,
         ),
       );
@@ -192,7 +193,7 @@ class _EstadoListaChats extends State<PantallaListaChats> {
               const SizedBox(height: 2),
               Text(
                 ultimo == null
-                    ? 'Sé el primero en escribir'
+                    ? 'Sé el primero en escribir'.tr
                     : '${ultimo.autor.split(' ').first}: ${ultimo.texto}',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -235,11 +236,11 @@ class _EstadoListaChats extends State<PantallaListaChats> {
       title: context.tr('perfil.chats'),
       fallback: EstadoSesion.rutaDe(rol),
       child: s.chatsDe(rol).isEmpty
-          ? const Center(
+          ? Center(
               child: Padding(
                 padding: EdgeInsets.all(32),
                 child: Text(
-                  'Aún no tienes chats. Al inscribirte a un club podrás platicar con tu grupo aquí.',
+                  'Aún no tienes chats. Al inscribirte a un club podrás platicar con tu grupo aquí.'.tr,
                   textAlign: TextAlign.center,
                   style: TextStyle(color: Colors.black54),
                 ),
@@ -251,23 +252,23 @@ class _EstadoListaChats extends State<PantallaListaChats> {
                 TextField(
                   controller: _q,
                   onChanged: (_) => setState(() {}),
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     prefixIcon: Icon(Icons.search),
-                    hintText: 'Buscar chat',
+                    hintText: 'Buscar chat'.tr,
                   ),
                 ),
                 const SizedBox(height: 12),
                 if (todos.isEmpty)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.only(top: 30),
-                    child: Center(child: Text('Sin resultados')),
+                    child: Center(child: Text('Sin resultados'.tr)),
                   ),
                 if (fijos.isNotEmpty) ...[
-                  _titulo('📌 Anclados'),
+                  _titulo('📌 Anclados'.tr),
                   for (final t in fijos) _tarjeta(s, t),
                 ],
                 if (resto.isNotEmpty) ...[
-                  if (fijos.isNotEmpty) _titulo('Todos los chats'),
+                  if (fijos.isNotEmpty) _titulo('Todos los chats'.tr),
                   for (final t in resto) _tarjeta(s, t),
                 ],
               ],
@@ -337,17 +338,17 @@ class _EstadoChatGrupal extends State<PantallaChatGrupal> {
             Text('${alumnos.length + 1} integrantes',
                 style: const TextStyle(color: ColoresApp.muted, fontSize: 12)),
             const SizedBox(height: 18),
-            const Text('Instructor del grupo',
+            Text('Instructor del grupo'.tr,
                 style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12, color: ColoresApp.teal)),
             const SizedBox(height: 8),
             _tarjetaIntegrante(
               nombre: inst.nombreCompleto,
               correo: inst.correo,
-              etiqueta: 'Instructor',
+              etiqueta: 'Instructor'.tr,
               color: ColoresApp.teal,
             ),
             const SizedBox(height: 18),
-            Text('Alumnos (${alumnos.length})',
+            Text('Alumnos ({0})'.trp([alumnos.length]),
                 style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12, color: ColoresApp.navy)),
             const SizedBox(height: 8),
             for (final a in alumnos)
@@ -356,7 +357,7 @@ class _EstadoChatGrupal extends State<PantallaChatGrupal> {
                 child: _tarjetaIntegrante(
                   nombre: a.nombreCompleto,
                   correo: a.correo,
-                  etiqueta: 'Alumno',
+                  etiqueta: 'Alumno'.tr,
                   color: ColoresApp.primary,
                 ),
               ),
@@ -390,7 +391,7 @@ class _EstadoChatGrupal extends State<PantallaChatGrupal> {
       const SizedBox(width: 12),
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(nombre.isEmpty ? '(sin nombre)' : nombre,
+          Text(nombre.isEmpty ? '(sin nombre)'.tr : nombre,
               style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
           Text(correo,
               style: const TextStyle(color: ColoresApp.muted, fontSize: 12)),
@@ -418,7 +419,7 @@ class _EstadoChatGrupal extends State<PantallaChatGrupal> {
       builder: (ctx) => Padding(
         padding: const EdgeInsets.all(24),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('Fondo del chat',
+          Text('Fondo del chat'.tr,
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: ColoresApp.navy)),
           const SizedBox(height: 16),
           Wrap(spacing: 16, runSpacing: 16, children: [
@@ -458,9 +459,9 @@ class _EstadoChatGrupal extends State<PantallaChatGrupal> {
   Widget _separador(DateTime d) {
     final hoy = DateTime.now();
     final txt = mismoDia(d, hoy)
-        ? 'Hoy'
+        ? 'Hoy'.tr
         : mismoDia(d, hoy.subtract(const Duration(days: 1)))
-        ? 'Ayer'
+        ? 'Ayer'.tr
         : fechaConDia(d);
     return Center(
       child: Container(
@@ -512,20 +513,20 @@ class _EstadoChatGrupal extends State<PantallaChatGrupal> {
         ),
         actions: [
           IconButton(
-            tooltip: fijo ? 'Desanclar' : 'Anclar chat',
+            tooltip: fijo ? 'Desanclar'.tr : 'Anclar chat'.tr,
             icon: Icon(fijo ? Icons.push_pin_rounded : Icons.push_pin_outlined,
                 color: fijo ? ColoresApp.primary : null),
             onPressed: () {
               if (!s.toggleAnclarChat(t.id)) {
                 ScaffoldMessenger.of(context).showSnackBar(avisoSnack(
-                  content: const Text('Solo puedes anclar 3 chats'),
+                  content: Text('Solo puedes anclar 3 chats'.tr),
                   tipo: TipoToast.advertencia,
                 ));
               }
             },
           ),
           IconButton(
-            tooltip: 'Fondo del chat',
+            tooltip: 'Fondo del chat'.tr,
             icon: const Icon(Icons.palette_outlined),
             onPressed: () => _elegirFondo(s),
           ),
@@ -535,15 +536,15 @@ class _EstadoChatGrupal extends State<PantallaChatGrupal> {
         decoration: _decoFondo(fondo),
         child: Stack(
           children: [
-            Positioned.fill(child: _FondoAnimado(oscuro: fondo.nombre == 'Noche')),
+            Positioned.fill(child: _FondoAnimado(oscuro: fondo.nombre == 'Noche'.tr)),
             CustomPaint(
               painter: fondo.puntos ? _PuntosPainter() : null,
               child: SafeArea(
                 child: Column(children: [
                   Expanded(
                     child: mensajes.isEmpty
-                        ? const Center(
-                            child: Text('Todavía no hay mensajes 👋',
+                        ? Center(
+                            child: Text('Todavía no hay mensajes 👋'.tr,
                                 style: TextStyle(color: Colors.black54)))
                         : ListView.builder(
                             reverse: true,
@@ -568,7 +569,7 @@ class _EstadoChatGrupal extends State<PantallaChatGrupal> {
                     ),
                     child: Row(children: [
                       IconButton(
-                        tooltip: 'Emojis y stickers',
+                        tooltip: 'Emojis y stickers'.tr,
                         icon: Icon(
                           _panelAbierto ? Icons.keyboard_rounded : Icons.emoji_emotions_outlined,
                           color: ColoresApp.primary,
@@ -585,7 +586,7 @@ class _EstadoChatGrupal extends State<PantallaChatGrupal> {
                             if (_panelAbierto) setState(() => _panelAbierto = false);
                           },
                           onSubmitted: (_) => _enviar(rol),
-                          decoration: const InputDecoration(hintText: 'Escribe un mensaje...'),
+                          decoration: InputDecoration(hintText: 'Escribe un mensaje...'.tr),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -606,7 +607,7 @@ class _EstadoChatGrupal extends State<PantallaChatGrupal> {
                             Expanded(
                               child: TextButton(
                                 onPressed: () => setState(() => _pestanaPanel = 0),
-                                child: Text('Emojis',
+                                child: Text('Emojis'.tr,
                                     style: TextStyle(
                                         fontWeight: _pestanaPanel == 0
                                             ? FontWeight.w800
@@ -619,7 +620,7 @@ class _EstadoChatGrupal extends State<PantallaChatGrupal> {
                             Expanded(
                               child: TextButton(
                                 onPressed: () => setState(() => _pestanaPanel = 1),
-                                child: Text('Stickers',
+                                child: Text('Stickers'.tr,
                                     style: TextStyle(
                                         fontWeight: _pestanaPanel == 1
                                             ? FontWeight.w800
@@ -702,9 +703,9 @@ class _Burbuja extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 3),
               child: Text(
                 esInstructor
-                    ? '${mensaje.autor} · Instructor'
+                    ? '{0} · Instructor'.trp([mensaje.autor])
                     : esAdmin
-                    ? '${mensaje.autor} · Admin'
+                    ? '{0} · Admin'.trp([mensaje.autor])
                     : mensaje.autor,
                 style: TextStyle(
                   fontSize: 11,

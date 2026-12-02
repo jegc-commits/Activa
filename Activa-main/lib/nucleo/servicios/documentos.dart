@@ -18,20 +18,21 @@ import '../componentes/avisos.dart';
 import '../componentes/dialogo_confirmar.dart';
 import '../utilidades/formateadores.dart';
 import '../../modelos/enums.dart';
+import '../utilidades/traducciones.dart';
 
 /// Ventana flotante "¿Descargar? Regresar / Descargar PDF" y luego genera el archivo.
 Future<void> descargarPdfConfirmando(
   BuildContext context, {
   required String nombreDoc,
   required Future<void> Function() generar,
-  String titulo = '¿Descargar comprobante?',
+  String? titulo,
 }) async {
   final ok = await confirmarAccion(
     context,
-    titulo: titulo,
-    mensaje: 'Se generará "$nombreDoc" en formato PDF.',
-    textoConfirmar: 'Descargar PDF',
-    textoCancelar: 'Regresar',
+    titulo: titulo ?? '¿Descargar comprobante?'.tr,
+    mensaje: 'Se generará "{0}" en formato PDF.'.trp([nombreDoc]),
+    textoConfirmar: 'Descargar PDF'.tr,
+    textoCancelar: 'Regresar'.tr,
     icono: Icons.picture_as_pdf_rounded,
   );
   if (!ok || !context.mounted) return;
@@ -44,17 +45,17 @@ Future<void> descargarPdfConfirmando(
       avisoSnack(
         content: Text(
           (ruta == null || ruta.isEmpty)
-              ? 'Comprobante descargado'
-              : 'Guardado en: $ruta',
+              ? 'Comprobante descargado'.tr
+              : 'Guardado en: {0}'.trp([ruta]),
         ),
         tipo: TipoToast.exito,
       ),
     );
   } catch (e) {
-    debugPrint('Error al descargar PDF: $e');
+    debugPrint('Error al descargar PDF: {0}'.trp([e]));
     m.showSnackBar(
       avisoSnack(
-        content: Text('No se pudo generar el PDF: $e'),
+        content: Text('No se pudo generar el PDF: {0}'.trp([e])),
         tipo: TipoToast.error,
       ),
     );
@@ -163,6 +164,10 @@ class Documentos {
     debugPrint('ACTIVA: archivo guardado en $ruta');
   }
 
+  /// Guarda en el dispositivo un PDF ya hecho (por ejemplo, los manuales).
+  static Future<void> guardarPdfBytes(Uint8List bytes, String nombre) =>
+      _guardar(bytes, nombre, 'pdf', MimeType.pdf);
+
   // ───────── PDF: comprobante de inscripción ─────────
   static Future<void> comprobanteInscripcion(Inscripcion i) async {
     final t = i.taller;
@@ -174,16 +179,16 @@ class Documentos {
         build: (_) => pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.start,
           children: [
-            _encabezado('Comprobante de inscripción'),
+            _encabezado('Comprobante de inscripción'.tr),
             pw.SizedBox(height: 24),
             _tabla([
-              ['Nombre', i.alumno.nombreCompleto],
-              ['Matrícula', i.alumno.numeroControl],
-              ['Actividad', t.nombre],
-              ['Horario', t.horarioTexto],
-              ['Lugar', t.lugar],
-              ['Instructor', t.instructor.nombreCompleto],
-              ['Fecha de inscripción', fechaLarga(i.fechaInscripcion)],
+              ['Nombre'.tr, i.alumno.nombreCompleto],
+              ['Matrícula'.tr, i.alumno.numeroControl],
+              ['Actividad'.tr, t.nombre],
+              ['Horario'.tr, t.horarioTexto],
+              ['Lugar'.tr, t.lugar],
+              ['Instructor'.tr, t.instructor.nombreCompleto],
+              ['Fecha de inscripción'.tr, fechaLarga(i.fechaInscripcion)],
             ], etiquetas: true),
             pw.SizedBox(height: 24),
             pw.Row(
@@ -201,20 +206,20 @@ class Documentos {
                   crossAxisAlignment: pw.CrossAxisAlignment.start,
                   children: [
                     _txt(
-                      'Folio de inscripción',
+                      'Folio de inscripción'.tr,
                       size: 10,
                       color: PdfColors.grey700,
                     ),
                     _txt(i.folio, size: 22, bold: true, color: _navy),
                     pw.SizedBox(height: 4),
-                    _txt('Presenta este código con tu instructor.', size: 10),
+                    _txt('Presenta este código con tu instructor.'.tr, size: 10),
                   ],
                 ),
               ],
             ),
             pw.Spacer(),
             _txt(
-              'Generado por ACTIVA el ${fechaLarga(DateTime.now())}',
+              'Generado por ACTIVA el {0}'.trp([fechaLarga(DateTime.now())]),
               size: 9,
               color: PdfColors.grey700,
             ),
@@ -231,14 +236,8 @@ class Documentos {
   }
 
   // ───────── PDF: constancia de sesiones ─────────
-  static Future<void> constanciaHoras(
-    Alumno a,
-    int sesiones, {
-    required bool finalDoc,
-  }) async {
-    final titulo = finalDoc
-        ? 'Constancia final de sesiones'
-        : 'Constancia parcial de sesiones';
+  static Future<void> constanciaSesiones(Alumno a, int sesiones) async {
+    final titulo = 'Constancia de sesiones'.tr;
     final pdf = await _nuevoPdf();
     pdf.addPage(
       pw.Page(
@@ -250,20 +249,20 @@ class Documentos {
             _encabezado(titulo),
             pw.SizedBox(height: 24),
             _tabla([
-              ['Nombre', a.nombreCompleto],
-              ['Matrícula', a.numeroControl],
-              ['Especialidad', a.carrera],
-              ['Grupo', a.grupo],
-              ['Periodo', periodoActual],
+              ['Nombre'.tr, a.nombreCompleto],
+              ['Matrícula'.tr, a.numeroControl],
+              ['Especialidad'.tr, a.carrera],
+              ['Grupo'.tr, a.grupo],
+              ['Periodo'.tr, periodoActual],
               [
-                'Sesiones acumuladas',
-                '$sesiones ${sesiones == 1 ? 'sesión' : 'sesiones'}',
+                'Sesiones acumuladas'.tr,
+                textoSesiones(sesiones),
               ],
-              ['Estatus', 'Participación activa'],
+              ['Estatus'.tr, 'Participación activa'.tr],
             ], etiquetas: true),
             pw.Spacer(),
             _txt(
-              'Generado por ACTIVA el ${fechaLarga(DateTime.now())}',
+              'Generado por ACTIVA el {0}'.trp([fechaLarga(DateTime.now())]),
               size: 9,
               color: PdfColors.grey700,
             ),
@@ -273,7 +272,7 @@ class Documentos {
     );
     await _guardar(
       await pdf.save(),
-      '${finalDoc ? 'Constancia_final' : 'Constancia_parcial'}_${a.numeroControl}',
+      'Constancia_sesiones_${a.numeroControl}',
       'pdf',
       MimeType.pdf,
     );
@@ -281,7 +280,7 @@ class Documentos {
 
   // ───────── Reportes (PDF / Word / Excel) ─────────
   static List<List<String>> _filasReporte(EstadoApp s) => [
-    ['Actividad', 'Instructor', 'Inscritos', 'Cupo', 'Ocupación'],
+    ['Actividad'.tr, 'Instructor'.tr, 'Inscritos'.tr, 'Cupo'.tr, 'Ocupación'.tr],
     for (final t in s.talleres)
       [
         t.nombre,
@@ -294,12 +293,12 @@ class Documentos {
 
   static List<String> _resumen(EstadoApp s) {
     final alumnos = s.todosAlumnos;
-    final conSesiones = alumnos.where((a) => s.horasAlumno(a) > 0).length;
+    final conSesiones = alumnos.where((a) => s.sesionesAlumno(a) > 0).length;
     return [
-      'Periodo: $periodoActual',
-      'Total de inscripciones: ${s.totalInscripciones}',
-      'Alumnos con sesiones registradas: $conSesiones de ${alumnos.length}',
-      'Generado el ${fechaLarga(DateTime.now())}',
+      'Periodo: {0}'.trp([periodoActual]),
+      'Total de inscripciones: {0}'.trp([s.totalInscripciones]),
+      'Alumnos con sesiones registradas: {0} de {1}'.trp([conSesiones, alumnos.length]),
+      'Generado el {0}'.trp([fechaLarga(DateTime.now())]),
     ];
   }
 
@@ -307,7 +306,7 @@ class Documentos {
     final filas = _filasReporte(s);
     final resumen = _resumen(s);
     final nombre = 'Reporte_ACTIVA_${fechaIso(DateTime.now())}';
-    const titulo = 'Reporte de inscripciones por actividad';
+    final titulo = 'Reporte de inscripciones por actividad'.tr;
 
     if (formato == 'PDF') {
       final pdf = await _nuevoPdf();
@@ -462,8 +461,8 @@ class Documentos {
         'action': 'TEMPLATE',
         'text': 'ACTIVA: ${t.nombre}',
         'dates': '${_g(d, h.inicioMin)}/${_g(d, h.finMin)}',
-        'details': 'Actividad paraescolar con ${t.instructor.nombreCompleto}.',
-        'location': '${t.lugar}, UTNG',
+        'details': 'Actividad paraescolar con {0}.'.trp([t.instructor.nombreCompleto]),
+        'location': '{0}, UTNG'.trp([t.lugar]),
         'recur':
             'RRULE:FREQ=WEEKLY;BYDAY=$byday;COUNT=${t.horarios.length * 15}',
       }),
@@ -473,15 +472,13 @@ class Documentos {
   static Future<bool> verUbicacion(Taller t) => _abrir(
     Uri.https('www.google.com', '/maps/search/', {
       'api': '1',
-      'query': 'Universidad Tecnológica del Norte de Guanajuato ${t.lugar}',
+      'query': 'Universidad Tecnológica del Norte de Guanajuato {0}'.trp([t.lugar]),
     }),
   );
 
   static Future<void> compartir(BuildContext context, Taller t) async {
     final texto =
-        '¡Únete a ${t.nombre} en ACTIVA!\n'
-        '${t.horarioTexto.replaceAll(' | ', ' de ')}\n'
-        'Lugar: ${t.lugar}\nInstructor: ${t.instructor.nombreCompleto}';
+        '¡Únete a {0} en ACTIVA!\n{1}\nLugar: {2}\nInstructor: {3}'.trp([t.nombre, t.horarioTexto.replaceAll(' | ', ' de '), t.lugar, t.instructor.nombreCompleto]);
     var compartido = false;
     try {
       final r = await SharePlus.instance.share(
@@ -495,7 +492,7 @@ class Documentos {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         avisoSnack(
-          content: const Text('Datos copiados para compartir'),
+          content: Text('Datos copiados para compartir'.tr),
           tipo: TipoToast.info,
         ),
       );

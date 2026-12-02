@@ -16,6 +16,7 @@ import '../../../nucleo/componentes/dialogo_confirmar.dart';
 import '../../../nucleo/componentes/accesos_rapidos.dart';
 
 import '../../../modelos/inscripcion.dart';
+import '../../../nucleo/utilidades/traducciones.dart';
 
 class PantallaAvisosInstructor extends StatefulWidget {
   const PantallaAvisosInstructor({super.key, this.conAtras = false});
@@ -39,9 +40,9 @@ class _EstadoAvisosInstructor extends State<PantallaAvisosInstructor> {
 
   Future<bool> _preguntar() => confirmarAccion(
     context,
-    titulo: '¿Eliminar aviso?',
-    mensaje: 'Los alumnos dejarán de verlo.',
-    textoConfirmar: 'Eliminar',
+    titulo: '¿Eliminar aviso?'.tr,
+    mensaje: 'Los alumnos dejarán de verlo.'.tr,
+    textoConfirmar: 'Eliminar'.tr,
     icono: Icons.delete_outline_rounded,
     peligro: true,
   );
@@ -51,9 +52,9 @@ class _EstadoAvisosInstructor extends State<PantallaAvisosInstructor> {
     if (quitado == null) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: const Text('Aviso eliminado'),
+        content: Text('Aviso eliminado'.tr),
         action: SnackBarAction(
-          label: 'Deshacer',
+          label: 'Deshacer'.tr,
           onPressed: () => s.restaurarAviso(quitado),
         ),
       ),
@@ -83,10 +84,10 @@ class _EstadoAvisosInstructor extends State<PantallaAvisosInstructor> {
     String etiquetaGrupo(DateTime f) {
       final d = DateTime.now().difference(f).inDays;
       return d < 7
-          ? 'Esta semana'
+          ? 'Esta semana'.tr
           : d < 30
-          ? 'Este mes'
-          : 'Anteriores';
+          ? 'Este mes'.tr
+          : 'Anteriores'.tr;
     }
 
     final hijos = <Widget>[];
@@ -118,8 +119,8 @@ class _EstadoAvisosInstructor extends State<PantallaAvisosInstructor> {
       padding: const EdgeInsets.all(20),
       children: [
         if (!widget.conAtras)
-          const Text(
-            'Mis avisos',
+          Text(
+            'Mis avisos'.tr,
             style: TextStyle(
               fontSize: 26,
               fontWeight: FontWeight.w800,
@@ -127,29 +128,29 @@ class _EstadoAvisosInstructor extends State<PantallaAvisosInstructor> {
             ),
           ),
         Text(
-          '${todos.length} publicados · $estaSemana esta semana',
+          '{0} publicados · {1} esta semana'.trp([todos.length, estaSemana]),
           style: const TextStyle(color: Colors.black54, fontSize: 12),
         ),
         const SizedBox(height: 12),
         FilledButton.icon(
           onPressed: () => context.push('/instructor/nuevo-aviso'),
           icon: const Icon(Icons.add),
-          label: const Text('Nuevo aviso'),
+          label: Text('Nuevo aviso'.tr),
         ),
         const SizedBox(height: 12),
         const AccesoChats(),
         const SizedBox(height: 14),
         SegmentedButton<int>(
-          segments: const [
+          segments: [
             ButtonSegment(
               value: 0,
               icon: Icon(Icons.bolt_rounded),
-              label: Text('Recientes'),
+              label: Text('Recientes'.tr),
             ),
             ButtonSegment(
               value: 1,
               icon: Icon(Icons.history_rounded),
-              label: Text('Historial'),
+              label: Text('Historial'.tr),
             ),
           ],
           selected: {_vista},
@@ -161,7 +162,7 @@ class _EstadoAvisosInstructor extends State<PantallaAvisosInstructor> {
           onChanged: (_) => setState(() {}),
           decoration: InputDecoration(
             prefixIcon: const Icon(Icons.search),
-            hintText: 'Buscar en mis avisos',
+            hintText: 'Buscar en mis avisos'.tr,
             suffixIcon: q.isEmpty
                 ? null
                 : IconButton(
@@ -176,7 +177,7 @@ class _EstadoAvisosInstructor extends State<PantallaAvisosInstructor> {
           child: Row(
             children: [
               ChoiceChip(
-                label: const Text('Todos los grupos'),
+                label: Text('Todos los grupos'.tr),
                 selected: _grupo == null,
                 onSelected: (_) => setState(() => _grupo = null),
               ),
@@ -206,20 +207,20 @@ class _EstadoAvisosInstructor extends State<PantallaAvisosInstructor> {
             child: Center(
               child: Text(
                 todos.isEmpty
-                    ? 'Aún no has publicado avisos'
+                    ? 'Aún no has publicado avisos'.tr
                     : _vista == 0
-                    ? 'Sin avisos esta semana. Revisa el Historial'
-                    : 'Sin resultados',
+                    ? 'Sin avisos esta semana. Revisa el Historial'.tr
+                    : 'Sin resultados'.tr,
                 style: const TextStyle(color: Colors.black54),
               ),
             ),
           ),
         ...hijos,
         if (lista.isNotEmpty)
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(top: 4),
             child: Text(
-              'Toca un aviso para verlo completo · desliza ← para eliminar',
+              'Toca un aviso para verlo completo · desliza ← para eliminar'.tr,
               textAlign: TextAlign.center,
               style: TextStyle(color: Colors.black38, fontSize: 12),
             ),
@@ -229,7 +230,7 @@ class _EstadoAvisosInstructor extends State<PantallaAvisosInstructor> {
 
     return widget.conAtras
         ? EstructuraSubpantalla(
-            title: 'Mis avisos',
+            title: 'Mis avisos'.tr,
             fallback: '/instructor/perfil',
             child: cuerpo,
           )
@@ -325,8 +326,8 @@ class _EstadoAvisosInstructor extends State<PantallaAvisosInstructor> {
                           // 👇 CORREGIDO: Protege el conteo de alumnos si no hay taller
                           Text(
                             a.tallerId == null
-                                ? 'Aviso general para todos'
-                                : 'Alcanzó a ${s.alumnosDe(a.tallerId!).length} alumnos',
+                                ? 'Aviso general para todos'.tr
+                                : 'Alcanzó a {0} alumnos'.trp([s.alumnosDe(a.tallerId!).length]),
                             style: const TextStyle(
                               color: ColoresApp.muted,
                               fontSize: 12,
@@ -344,7 +345,7 @@ class _EstadoAvisosInstructor extends State<PantallaAvisosInstructor> {
                               Icons.delete_outline_rounded,
                               size: 18,
                             ),
-                            label: const Text('Eliminar'),
+                            label: Text('Eliminar'.tr),
                           ),
                         ],
                       ),
@@ -390,9 +391,9 @@ class _EstadoPantallaNuevoAviso extends State<PantallaNuevoAviso> {
     if (!_form.currentState!.validate()) return;
     final ok = await confirmarAccion(
       context,
-      titulo: '¿Publicar aviso?',
-      mensaje: 'Los alumnos del grupo lo verán de inmediato.',
-      textoConfirmar: 'Publicar',
+      titulo: '¿Publicar aviso?'.tr,
+      mensaje: 'Los alumnos del grupo lo verán de inmediato.'.tr,
+      textoConfirmar: 'Publicar'.tr,
       icono: Icons.campaign_rounded,
     );
     if (!ok || !mounted) return;
@@ -404,7 +405,7 @@ class _EstadoPantallaNuevoAviso extends State<PantallaNuevoAviso> {
       mensaje: _mensaje.text,
     );
     context.pop();
-    msg.showSnackBar(avisoSnack(content: const Text('Aviso publicado')));
+    msg.showSnackBar(avisoSnack(content: Text('Aviso publicado'.tr)));
   }
 
   @override
@@ -415,16 +416,16 @@ class _EstadoPantallaNuevoAviso extends State<PantallaNuevoAviso> {
     final inscritos = id == null ? 0 : s.alumnosDe(id).length;
 
     return EstructuraSubpantalla(
-      title: 'Nuevo aviso',
+      title: 'Nuevo aviso'.tr,
       fallback: '/instructor/avisos',
       child: id == null
-          ? const Center(child: Text('No tienes grupos asignados'))
+          ? Center(child: Text('No tienes grupos asignados'.tr))
           : Form(
               key: _form,
               child: ListView(
                 padding: const EdgeInsets.all(20),
                 children: [
-                  _label('Grupo'),
+                  _label('Grupo'.tr),
                   DropdownButtonFormField<int>(
                     initialValue: id,
                     isExpanded: true,
@@ -437,7 +438,7 @@ class _EstadoPantallaNuevoAviso extends State<PantallaNuevoAviso> {
                     ],
                     onChanged: (v) => setState(() => _tallerId = v),
                   ),
-                  _label('Tipo de aviso'),
+                  _label('Tipo de aviso'.tr),
                   Wrap(
                     spacing: 8,
                     children: [
@@ -449,7 +450,7 @@ class _EstadoPantallaNuevoAviso extends State<PantallaNuevoAviso> {
                         ),
                     ],
                   ),
-                  _label('Título'),
+                  _label('Título'.tr),
                   TextFormField(
                     controller: _titulo,
                     maxLength: 100,
@@ -457,22 +458,22 @@ class _EstadoPantallaNuevoAviso extends State<PantallaNuevoAviso> {
                       prefixIcon: Icon(Icons.title),
                     ),
                     validator: (v) => (v == null || v.trim().isEmpty)
-                        ? 'Campo requerido'
+                        ? 'Campo requerido'.tr
                         : null,
                   ),
-                  _label('Mensaje'),
+                  _label('Mensaje'.tr),
                   TextFormField(
                     controller: _mensaje,
                     maxLength: 250,
                     maxLines: 5,
                     decoration: const InputDecoration(),
                     validator: (v) => (v == null || v.trim().isEmpty)
-                        ? 'Campo requerido'
+                        ? 'Campo requerido'.tr
                         : null,
                   ),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: Text('Notificar a los $inscritos inscritos'),
+                    title: Text('Notificar a los {0} inscritos'.trp([inscritos])),
                     value: _notificar,
                     onChanged: (v) => setState(() => _notificar = v),
                   ),
@@ -480,7 +481,7 @@ class _EstadoPantallaNuevoAviso extends State<PantallaNuevoAviso> {
                   FilledButton.icon(
                     onPressed: () => _publish(id),
                     icon: const Icon(Icons.send),
-                    label: const Text('Publicar aviso'),
+                    label: Text('Publicar aviso'.tr),
                   ),
                 ],
               ),

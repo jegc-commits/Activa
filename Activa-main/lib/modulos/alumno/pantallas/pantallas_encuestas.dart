@@ -9,6 +9,7 @@ import '../../../nucleo/componentes/dialogo_confirmar.dart';
 import '../../../nucleo/componentes/estructura_subpantalla.dart';
 import '../../../nucleo/componentes/tarjeta_app.dart';
 import '../../../nucleo/tema/tema_app.dart';
+import '../../../nucleo/utilidades/traducciones.dart';
 
 // ───────── Lista de encuestas (una por club inscrito) ─────────
 class PantallaEncuestasAlumno extends StatelessWidget {
@@ -22,14 +23,14 @@ class PantallaEncuestasAlumno extends StatelessWidget {
         .toList();
 
     return EstructuraSubpantalla(
-      title: 'Encuestas',
+      title: 'Encuestas'.tr,
       fallback: '/alumno/perfil',
       child: clubes.isEmpty
-          ? const Center(
+          ? Center(
               child: Padding(
                 padding: EdgeInsets.all(32),
                 child: Text(
-                  'Cuando te inscribas a un club podrás calificarlo aquí.',
+                  'Cuando te inscribas a un club podrás calificarlo aquí.'.tr,
                   textAlign: TextAlign.center,
                   style: TextStyle(color: Colors.black54),
                 ),
@@ -38,9 +39,8 @@ class PantallaEncuestasAlumno extends StatelessWidget {
           : ListView(
               padding: const EdgeInsets.all(20),
               children: [
-                const Text(
-                  'Tu opinión ayuda a mejorar los clubes y a reconocer '
-                  'a los mejores instructores.',
+                Text(
+                  'Tu opinión ayuda a mejorar los clubes y a reconocer a los mejores instructores.'.tr,
                   style: TextStyle(color: Colors.black54, fontSize: 13),
                 ),
                 const SizedBox(height: 14),
@@ -55,8 +55,8 @@ class PantallaEncuestasAlumno extends StatelessWidget {
                             if (lista) {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 avisoSnack(
-                                  content: const Text(
-                                    'Ya contestaste la encuesta de este club',
+                                  content: Text(
+                                    'Ya contestaste la encuesta de este club'.tr,
                                   ),
                                   tipo: TipoToast.info,
                                 ),
@@ -79,7 +79,7 @@ class PantallaEncuestasAlumno extends StatelessWidget {
                                       ),
                                     ),
                                     Text(
-                                      'Instructor: ${t.instructor.nombreCompleto}',
+                                      'Instructor: {0}'.trp([t.instructor.nombreCompleto]),
                                       style: const TextStyle(
                                         color: Colors.black54,
                                         fontSize: 12,
@@ -89,7 +89,7 @@ class PantallaEncuestasAlumno extends StatelessWidget {
                                 ),
                               ),
                               Chip(
-                                label: Text(lista ? 'Contestada' : 'Pendiente'),
+                                label: Text(lista ? 'Contestada'.tr : 'Pendiente'.tr),
                                 backgroundColor:
                                     (lista
                                             ? ColoresApp.teal
@@ -132,9 +132,9 @@ class _EstadoEncuesta extends State<PantallaEncuesta> {
   Future<void> _enviar() async {
     final ok = await confirmarAccion(
       context,
-      titulo: '¿Enviar encuesta?',
-      mensaje: 'No podrás modificar tus respuestas después de enviarlas.',
-      textoConfirmar: 'Enviar',
+      titulo: '¿Enviar encuesta?'.tr,
+      mensaje: 'No podrás modificar tus respuestas después de enviarlas.'.tr,
+      textoConfirmar: 'Enviar'.tr,
       icono: Icons.rate_review_rounded,
     );
     if (!ok || !mounted) return;
@@ -148,7 +148,7 @@ class _EstadoEncuesta extends State<PantallaEncuesta> {
     context.pop();
     m.showSnackBar(
       avisoSnack(
-        content: const Text('Encuesta enviada, ¡gracias por tu opinión!'),
+        content: Text('Encuesta enviada, ¡gracias por tu opinión!'.tr),
         tipo: TipoToast.exito,
       ),
     );
@@ -185,19 +185,19 @@ class _EstadoEncuesta extends State<PantallaEncuesta> {
   Widget build(BuildContext context) {
     final t = context.read<EstadoApp>().tallerPorId(widget.tallerId);
     return EstructuraSubpantalla(
-      title: 'Encuesta · ${t.nombre}',
+      title: 'Encuesta · {0}'.trp([t.nombre]),
       fallback: '/encuestas',
       child: ListView(
         padding: const EdgeInsets.all(20),
         children: [
           _pregunta(
-            '¿Cómo calificas el club de ${t.nombre}?',
+            '¿Cómo calificas el club de {0}?'.trp([t.nombre]),
             _club,
             (v) => setState(() => _club = v),
           ),
           const SizedBox(height: 12),
           _pregunta(
-            '¿Cómo calificas a ${t.instructor.nombreCompleto}?',
+            '¿Cómo calificas a {0}?'.trp([t.instructor.nombreCompleto]),
             _instructor,
             (v) => setState(() => _instructor = v),
           ),
@@ -206,21 +206,21 @@ class _EstadoEncuesta extends State<PantallaEncuesta> {
             controller: _comentario,
             maxLines: 4,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(
-              hintText: 'Comentarios o sugerencias (opcional)',
+            decoration: InputDecoration(
+              hintText: 'Comentarios o sugerencias (opcional)'.tr,
             ),
           ),
           const SizedBox(height: 20),
           BotonActiva(
-            etiqueta: 'Enviar encuesta',
+            etiqueta: 'Enviar encuesta'.tr,
             icono: Icons.send_rounded,
             alPresionar: (_club > 0 && _instructor > 0) ? _enviar : null,
           ),
           if (_club == 0 || _instructor == 0)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(top: 8),
               child: Text(
-                'Califica el club y al instructor para poder enviar.',
+                'Califica el club y al instructor para poder enviar.'.tr,
                 textAlign: TextAlign.center,
                 style: TextStyle(color: Colors.black45, fontSize: 12),
               ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../modelos/taller.dart';
+import '../../../nucleo/utilidades/traducciones.dart';
 
 const _navy = Color(0xFF0A3175);
 const _verde = Color(0xFF0E9F6E);
@@ -90,8 +91,8 @@ class _TarjetaActividadState extends State<TarjetaActividad> {
                         const SizedBox(width: 5),
                         Text(
                           hayCupo
-                              ? 'Cupos disponibles: ${t.cuposDisponibles}'
-                              : 'Cupo lleno',
+                              ? 'Cupos disponibles: {0}'.trp([t.cuposDisponibles])
+                              : 'Cupo lleno'.tr,
                           style: TextStyle(
                             color: estado,
                             fontSize: 10.5,

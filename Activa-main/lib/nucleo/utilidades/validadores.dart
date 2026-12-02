@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'traducciones.dart';
 
 final _letras = RegExp(r"^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+(?:[ '\-][A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)*$");
 
@@ -10,47 +11,48 @@ List<TextInputFormatter> formatoNombre({int max = 40}) => [
 
 String? validarNombre(
   String? v, {
-  String campo = 'El nombre',
+  String? campo,
   bool obligatorio = true,
   int min = 2,
   int max = 40,
 }) {
+  final c = campo ?? 'El nombre'.tr;
   final t = (v ?? '').trim();
-  if (t.isEmpty) return obligatorio ? 'Campo requerido' : null;
-  if (t.length < min) return '$campo es muy corto';
-  if (t.length > max) return '$campo es muy largo (máx. $max)';
-  if (RegExp(r'\d').hasMatch(t)) return '$campo no puede llevar números';
+  if (t.isEmpty) return obligatorio ? 'Campo requerido'.tr : null;
+  if (t.length < min) return '{0} es muy corto'.trp([c]);
+  if (t.length > max) return '{0} es muy largo (máx. {1})'.trp([c, max]);
+  if (RegExp(r'\d').hasMatch(t)) return '{0} no puede llevar números'.trp([c]);
   if (!_letras.hasMatch(t)) {
-    return 'Usa solo letras (sin símbolos ni espacios dobles)';
+    return 'Usa solo letras (sin símbolos ni espacios dobles)'.tr;
   }
   if (RegExp(r'(.)\1{2,}', caseSensitive: false).hasMatch(t)) {
-    return 'Revisa cómo escribiste $campo';
+    return 'Revisa cómo escribiste {0}'.trp([c]);
   }
   return null;
 }
 
 String? validarNombreCompleto(String? v) {
   final t = (v ?? '').trim();
-  if (t.isEmpty) return 'Campo requerido';
-  if (t.split(RegExp(r'\s+')).length < 2) return 'Escribe nombre y apellido';
-  return validarNombre(t, campo: 'El nombre', max: 60);
+  if (t.isEmpty) return 'Campo requerido'.tr;
+  if (t.split(RegExp(r'\s+')).length < 2) return 'Escribe nombre y apellido'.tr;
+  return validarNombre(t, campo: 'El nombre'.tr, max: 60);
 }
 
 String? validarCorreoInstitucional(String? v) {
   final t = (v ?? '').trim().toLowerCase();
-  if (t.isEmpty) return 'Campo requerido';
+  if (t.isEmpty) return 'Campo requerido'.tr;
   if (!RegExp(r'^[a-z0-9._%+-]{3,}@[a-z0-9.-]+\.[a-z]{2,}$').hasMatch(t)) {
-    return 'Escribe un correo válido';
+    return 'Escribe un correo válido'.tr;
   }
   return null;
 }
 
 String? validarUsuario(String? v) {
   final t = (v ?? '').trim().toLowerCase();
-  if (t.isEmpty) return 'Campo requerido';
-  if (t.length < 4 || t.length > 20) return 'Entre 4 y 20 caracteres';
+  if (t.isEmpty) return 'Campo requerido'.tr;
+  if (t.length < 4 || t.length > 20) return 'Entre 4 y 20 caracteres'.tr;
   if (!RegExp(r'^[a-z][a-z0-9_]*$').hasMatch(t)) {
-    return 'Empieza con letra; solo minúsculas, números y _';
+    return 'Empieza con letra; solo minúsculas, números y _'.tr;
   }
   return null;
 }

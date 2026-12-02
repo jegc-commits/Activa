@@ -11,27 +11,34 @@ import '../../../nucleo/componentes/avisos.dart';
 
 import '../../../nucleo/servicios/documentos.dart';
 import '../../../nucleo/utilidades/textos.dart';
+import '../../../nucleo/utilidades/traducciones.dart';
 
 class PantallaMisTalleres extends StatelessWidget {
   const PantallaMisTalleres({super.key});
 
   /// Solo pregunta; no borra nada todavía.
   Future<bool> _confirmarBaja(BuildContext context, Inscripcion i) async {
+    if (!context.read<EstadoApp>().bajasPermitidas) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        avisoSnack(content: Text('Las bajas están cerradas por el momento'.tr)),
+      );
+      return false;
+    }
     final ok = await showDialog<bool>(
       context: context,
       builder: (dialogCtx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-        title: const Text(
-          '¿Darte de baja?',
+        title: Text(
+          '¿Darte de baja?'.tr,
           style: TextStyle(fontWeight: FontWeight.w800, color: ColoresApp.navy),
         ),
         content: Text(
-          'Dejarás de pertenecer a ${i.taller.nombre} y se liberará tu lugar.',
+          'Dejarás de pertenecer a {0} y se liberará tu lugar.'.trp([i.taller.nombre]),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogCtx, false),
-            child: const Text('Cancelar'),
+            child: Text('Cancelar'.tr),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
@@ -39,7 +46,7 @@ class PantallaMisTalleres extends StatelessWidget {
               shape: const StadiumBorder(),
             ),
             onPressed: () => Navigator.pop(dialogCtx, true),
-            child: const Text('Darme de baja'),
+            child: Text('Darme de baja'.tr),
           ),
         ],
       ),
@@ -50,7 +57,7 @@ class PantallaMisTalleres extends StatelessWidget {
   void _cancelar(BuildContext context, Inscripcion i) {
     context.read<EstadoApp>().cancelar(i.folio);
     ScaffoldMessenger.of(context).showSnackBar(
-      avisoSnack(content: Text('Te diste de baja de ${i.taller.nombre}')),
+      avisoSnack(content: Text('Te diste de baja de {0}'.trp([i.taller.nombre]))),
     );
   }
 
@@ -58,7 +65,7 @@ class PantallaMisTalleres extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = context.watch<EstadoApp>();
     final lista = s.misInscripciones;
-    final h = s.horasRealizadas;
+    final h = s.sesionesRealizadas;
 
     return SafeArea(
       child: ListView(
@@ -76,12 +83,14 @@ class PantallaMisTalleres extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             lista.isEmpty
-                ? 'Aquí aparecerán tus talleres y clubes'
-                : 'Tienes ${lista.length} ${lista.length == 1 ? 'taller' : 'talleres'} activas',
+                ? 'Aquí aparecerán tus talleres y clubes'.tr
+                : lista.length == 1
+                ? 'Tienes 1 taller activo'.tr
+                : 'Tienes {0} talleres activos'.trp([lista.length]),
             style: const TextStyle(color: Colors.black54),
           ),
           const SizedBox(height: 18),
-          _tarjetaHoras(h),
+          _tarjetaSesiones(h),
           const SizedBox(height: 20),
           if (lista.isEmpty) _vacio(context),
           for (var n = 0; n < lista.length; n++)
@@ -93,10 +102,10 @@ class PantallaMisTalleres extends StatelessWidget {
               ),
             ),
           if (lista.isNotEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(top: 4),
               child: Text(
-                'Tip: desliza una tarjeta hacia la izquierda para darte de baja',
+                'Tip: desliza una tarjeta hacia la izquierda para darte de baja'.tr,
                 textAlign: TextAlign.center,
                 style: TextStyle(color: Colors.black38, fontSize: 12),
               ),
@@ -109,7 +118,7 @@ class PantallaMisTalleres extends StatelessWidget {
   // ---------- Tarjeta de sesiones acumuladas, con degradado ----------
   // Ya no hay meta ni porcentaje: solo el conteo de sesiones en las que
   // el instructor marcó presente al alumno, sin tope.
-  Widget _tarjetaHoras(int sesiones) {
+  Widget _tarjetaSesiones(int sesiones) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -134,9 +143,9 @@ class PantallaMisTalleres extends StatelessWidget {
             children: [
               const Icon(Icons.event_available_rounded, color: Colors.white),
               const SizedBox(width: 8),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Sesiones acumuladas',
+                  'Sesiones acumuladas'.tr,
                   style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w800,
@@ -148,7 +157,7 @@ class PantallaMisTalleres extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Text(
-            '$sesiones ${sesiones == 1 ? 'sesión' : 'sesiones'}',
+            textoSesiones(sesiones),
             style: const TextStyle(
               color: Colors.white,
               fontSize: 30,
@@ -158,8 +167,8 @@ class PantallaMisTalleres extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             sesiones == 0
-                ? 'Inscríbete a un taller para empezar a sumar'
-                : '¡Sigue sumando sesiones!',
+                ? 'Inscríbete a un taller para empezar a sumar'.tr
+                : '¡Sigue sumando sesiones!'.tr,
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.9),
               fontSize: 13,
@@ -184,13 +193,13 @@ class PantallaMisTalleres extends StatelessWidget {
           color: const Color(0xFFE5484D),
           borderRadius: BorderRadius.circular(24),
         ),
-        child: const Column(
+        child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.exit_to_app_rounded, color: Colors.white),
             SizedBox(height: 2),
             Text(
-              'Baja',
+              'Baja'.tr,
               style: TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.w700,
@@ -248,7 +257,7 @@ class PantallaMisTalleres extends StatelessWidget {
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
-                      'Folio ${i.folio}',
+                      'Folio {0}'.trp([i.folio]),
                       style: const TextStyle(
                         color: ColoresApp.primary,
                         fontSize: 11,
@@ -269,7 +278,7 @@ class PantallaMisTalleres extends StatelessWidget {
                 } else if (v == 'pdf') {
                   descargarPdfConfirmando(
                     context,
-                    nombreDoc: 'Comprobante ${i.folio}',
+                    nombreDoc: 'Comprobante {0}'.trp([i.folio]),
                     generar: () => Documentos.comprobanteInscripcion(i),
                   );
                 } else if (await _confirmarBaja(context, i) &&
@@ -277,14 +286,14 @@ class PantallaMisTalleres extends StatelessWidget {
                   _cancelar(context, i);
                 }
               },
-              itemBuilder: (_) => const [
+              itemBuilder: (_) => [
                 PopupMenuItem(
                   value: 'ver',
                   child: Row(
                     children: [
                       Icon(Icons.receipt_long_rounded, size: 20),
                       SizedBox(width: 10),
-                      Text('Ver comprobante'),
+                      Text('Ver comprobante'.tr),
                     ],
                   ),
                 ),
@@ -294,7 +303,7 @@ class PantallaMisTalleres extends StatelessWidget {
                     children: [
                       Icon(Icons.picture_as_pdf_rounded, size: 20),
                       SizedBox(width: 10),
-                      Text('Descargar comprobante'),
+                      Text('Descargar comprobante'.tr),
                     ],
                   ),
                 ),
@@ -308,7 +317,7 @@ class PantallaMisTalleres extends StatelessWidget {
                         color: Color(0xFFE5484D),
                       ),
                       SizedBox(width: 10),
-                      Text('Darme de baja'),
+                      Text('Darme de baja'.tr),
                     ],
                   ),
                 ),
@@ -357,7 +366,7 @@ class PantallaMisTalleres extends StatelessWidget {
             ),
             onPressed: () => context.go('/alumno/explorar'),
             icon: const Icon(Icons.search_rounded),
-            label: const Text('Explorar talleres'),
+            label: Text('Explorar talleres'.tr),
           ),
         ],
       ),

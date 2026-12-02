@@ -1,7 +1,7 @@
 // ===================================================================
 // pantallas_admin_extra.dart
 // pantallas del perfil del admin que decian "proximamente":
-// periodo escolar, validacion de horas y avisos generales
+// periodo escolar, especialidades, categorías y avisos generales
 // ===================================================================
 
 import 'package:flutter/material.dart';
@@ -18,6 +18,7 @@ import '../../../nucleo/componentes/estructura_subpantalla.dart';
 import '../../../nucleo/componentes/tarjeta_app.dart';
 import '../../../nucleo/tema/tema_app.dart';
 import '../../../nucleo/utilidades/formateadores.dart';
+import '../../../nucleo/utilidades/traducciones.dart';
 
 // ───────────────────── periodo escolar ─────────────────────
 class PantallaPeriodoEscolar extends StatefulWidget {
@@ -27,8 +28,16 @@ class PantallaPeriodoEscolar extends StatefulWidget {
 }
 
 class _EstadoPeriodoEscolar extends State<PantallaPeriodoEscolar> {
-  bool _inscripcionesAbiertas = true; // interruptor de inscripciones
-  bool _bajasAbiertas = true;
+  late bool _inscripcionesAbiertas; // interruptor de inscripciones
+  late bool _bajasAbiertas;
+
+  @override
+  void initState() {
+    super.initState();
+    final s = context.read<EstadoApp>();
+    _inscripcionesAbiertas = s.inscripcionesAbiertas;
+    _bajasAbiertas = s.bajasPermitidas;
+  }
 
   Widget _fila(IconData icono, String titulo, String valor) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 10),
@@ -50,7 +59,7 @@ class _EstadoPeriodoEscolar extends State<PantallaPeriodoEscolar> {
   @override
   Widget build(BuildContext context) {
     return EstructuraSubpantalla(
-      title: 'Periodo escolar',
+      title: 'Periodo escolar'.tr,
       fallback: '/admin/perfil',
       child: ListView(
         padding: const EdgeInsets.all(20),
@@ -58,11 +67,11 @@ class _EstadoPeriodoEscolar extends State<PantallaPeriodoEscolar> {
           TarjetaApp(
             child: Column(
               children: [
-                _fila(Icons.calendar_today, 'Periodo', periodoActual),
+                _fila(Icons.calendar_today, 'Periodo'.tr, periodoActual),
                 const Divider(height: 1),
                 _fila(
                   Icons.groups,
-                  'Talleres',
+                  'Talleres'.tr,
                   '${context.watch<EstadoApp>().talleres.length}',
                 ),
               ],
@@ -78,8 +87,8 @@ class _EstadoPeriodoEscolar extends State<PantallaPeriodoEscolar> {
                     Icons.how_to_reg,
                     color: ColoresApp.primary,
                   ),
-                  title: const Text(
-                    'Inscripciones abiertas',
+                  title: Text(
+                    'Inscripciones abiertas'.tr,
                     style: TextStyle(fontWeight: FontWeight.w700),
                   ),
                   value: _inscripcionesAbiertas,
@@ -90,8 +99,8 @@ class _EstadoPeriodoEscolar extends State<PantallaPeriodoEscolar> {
                     Icons.exit_to_app,
                     color: ColoresApp.primary,
                   ),
-                  title: const Text(
-                    'Permitir bajas',
+                  title: Text(
+                    'Permitir bajas'.tr,
                     style: TextStyle(fontWeight: FontWeight.w700),
                   ),
                   value: _bajasAbiertas,
@@ -102,10 +111,16 @@ class _EstadoPeriodoEscolar extends State<PantallaPeriodoEscolar> {
           ),
           const SizedBox(height: 24),
           BotonActiva(
-            etiqueta: 'Guardar periodo',
-            alPresionar: () => ScaffoldMessenger.of(context).showSnackBar(
-              avisoSnack(content: const Text('Periodo actualizado')),
-            ),
+            etiqueta: 'Guardar periodo'.tr,
+            alPresionar: () {
+              context.read<EstadoApp>().guardarPeriodo(
+                inscripciones: _inscripcionesAbiertas,
+                bajas: _bajasAbiertas,
+              );
+              ScaffoldMessenger.of(context).showSnackBar(
+                avisoSnack(content: Text('Periodo actualizado'.tr)),
+              );
+            },
           ),
         ],
       ),
@@ -135,7 +150,7 @@ class _EstadoEspecialidades extends State<PantallaEspecialidades> {
     final agregada = context.read<EstadoApp>().agregarEspecialidad(texto);
     if (!agregada) {
       ScaffoldMessenger.of(context).showSnackBar(
-        avisoSnack(content: const Text('Esa especialidad ya está en la lista')),
+        avisoSnack(content: Text('Esa especialidad ya está en la lista'.tr)),
       );
       return;
     }
@@ -146,7 +161,7 @@ class _EstadoEspecialidades extends State<PantallaEspecialidades> {
     context.read<EstadoApp>().eliminarEspecialidad(nombre);
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(avisoSnack(content: Text('Se quitó "$nombre"')));
+    ).showSnackBar(avisoSnack(content: Text('Se quitó "{0}"'.trp([nombre]))));
   }
 
   Future<void> _editar(String nombre) async {
@@ -158,25 +173,25 @@ class _EstadoEspecialidades extends State<PantallaEspecialidades> {
       builder: (ctx) => AlertDialog(
         backgroundColor: Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        title: const Text(
-          'Editar especialidad',
+        title: Text(
+          'Editar especialidad'.tr,
           style: TextStyle(fontWeight: FontWeight.w800, color: ColoresApp.navy),
         ),
         content: TextField(
           controller: ctrl,
           autofocus: true,
           textCapitalization: TextCapitalization.sentences,
-          decoration: const InputDecoration(labelText: 'Nombre'),
+          decoration: InputDecoration(labelText: 'Nombre'.tr),
           onSubmitted: (v) => Navigator.pop(ctx, v.trim()),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancelar'),
+            child: Text('Cancelar'.tr),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
-            child: const Text('Guardar'),
+            child: Text('Guardar'.tr),
           ),
         ],
       ),
@@ -185,7 +200,7 @@ class _EstadoEspecialidades extends State<PantallaEspecialidades> {
     if (nuevo == null || nuevo.isEmpty || nuevo == nombre) return;
     final error = await s.editarEspecialidad(nombre, nuevo);
     msg.showSnackBar(
-      avisoSnack(content: Text(error ?? 'Especialidad actualizada')),
+      avisoSnack(content: Text(error ?? 'Especialidad actualizada'.tr)),
     );
   }
 
@@ -193,14 +208,13 @@ class _EstadoEspecialidades extends State<PantallaEspecialidades> {
   Widget build(BuildContext context) {
     final especialidades = context.watch<EstadoApp>().especialidades;
     return EstructuraSubpantalla(
-      title: 'Especialidades',
+      title: 'Especialidades'.tr,
       fallback: '/admin/perfil',
       child: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          const Text(
-            'Son las opciones que ven los alumnos al registrarse, en el '
-            'campo "Especialidad".',
+          Text(
+            'Son las opciones que ven los alumnos al registrarse, en el campo "Especialidad".'.tr,
             style: TextStyle(color: ColoresApp.muted, fontSize: 13),
           ),
           const SizedBox(height: 16),
@@ -211,8 +225,8 @@ class _EstadoEspecialidades extends State<PantallaEspecialidades> {
                   child: TextField(
                     controller: _nueva,
                     textCapitalization: TextCapitalization.sentences,
-                    decoration: const InputDecoration(
-                      hintText: 'Nueva especialidad',
+                    decoration: InputDecoration(
+                      hintText: 'Nueva especialidad'.tr,
                       border: InputBorder.none,
                     ),
                     onSubmitted: (_) => _agregar(),
@@ -227,11 +241,11 @@ class _EstadoEspecialidades extends State<PantallaEspecialidades> {
           ),
           const SizedBox(height: 16),
           if (especialidades.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 24),
               child: Center(
                 child: Text(
-                  'No hay especialidades todavía',
+                  'No hay especialidades todavía'.tr,
                   style: TextStyle(color: ColoresApp.muted),
                 ),
               ),
@@ -252,7 +266,7 @@ class _EstadoEspecialidades extends State<PantallaEspecialidades> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           IconButton(
-                            tooltip: 'Editar',
+                            tooltip: 'Editar'.tr,
                             icon: const Icon(
                               Icons.edit_outlined,
                               color: ColoresApp.primary,
@@ -260,7 +274,7 @@ class _EstadoEspecialidades extends State<PantallaEspecialidades> {
                             onPressed: () => _editar(e),
                           ),
                           IconButton(
-                            tooltip: 'Eliminar',
+                            tooltip: 'Eliminar'.tr,
                             icon: const Icon(
                               Icons.delete_outline,
                               color: ColoresApp.danger,
@@ -303,13 +317,13 @@ class PantallaAvisosGenerales extends StatelessWidget {
     final s = context.watch<EstadoApp>();
     final avisos = s.avisos;
     return EstructuraSubpantalla(
-      title: 'Avisos generales',
+      title: 'Avisos generales'.tr,
       fallback: '/admin/perfil',
       child: ListView(
         padding: const EdgeInsets.all(20),
         children: [
           BotonActiva(
-            etiqueta: 'Nuevo aviso',
+            etiqueta: 'Nuevo aviso'.tr,
             icono: Icons.add_rounded,
             alPresionar: () => _nuevo(context),
           ),
@@ -345,7 +359,7 @@ class PantallaAvisosGenerales extends StatelessWidget {
                   // Si el aviso no tiene taller (es global), muestra "Aviso general"
                   Text(
                     a.tallerId == null
-                        ? 'Aviso general'
+                        ? 'Aviso general'.tr
                         : s.tallerPorId(a.tallerId!).nombre,
                     style: const TextStyle(
                       color: ColoresApp.primary,
@@ -388,7 +402,7 @@ class _EstadoHojaNuevoAviso extends State<_HojaNuevoAviso> {
     if (_titulo.text.trim().isEmpty || _mensaje.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         avisoSnack(
-          content: const Text('El título y el mensaje son obligatorios'),
+          content: Text('El título y el mensaje son obligatorios'.tr),
         ),
       );
       return;
@@ -402,7 +416,7 @@ class _EstadoHojaNuevoAviso extends State<_HojaNuevoAviso> {
     );
     final m = ScaffoldMessenger.of(context);
     Navigator.of(context).pop();
-    m.showSnackBar(avisoSnack(content: const Text('Aviso publicado')));
+    m.showSnackBar(avisoSnack(content: Text('Aviso publicado'.tr)));
   }
 
   @override
@@ -421,8 +435,8 @@ class _EstadoHojaNuevoAviso extends State<_HojaNuevoAviso> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Nuevo aviso',
+            Text(
+              'Nuevo aviso'.tr,
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w800,
@@ -432,14 +446,14 @@ class _EstadoHojaNuevoAviso extends State<_HojaNuevoAviso> {
             const SizedBox(height: 16),
             DropdownButtonFormField<int?>(
               initialValue: _tallerId,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 prefixIcon: Icon(Icons.campaign_rounded),
-                labelText: 'Taller (Opcional)',
+                labelText: 'Taller (Opcional)'.tr,
               ),
               items: [
-                const DropdownMenuItem<int?>(
+                DropdownMenuItem<int?>(
                   value: null,
-                  child: Text('Todos (Aviso general)'),
+                  child: Text('Todos (Aviso general)'.tr),
                 ),
                 for (final t in talleres)
                   DropdownMenuItem<int?>(value: t.id, child: Text(t.nombre)),
@@ -449,19 +463,19 @@ class _EstadoHojaNuevoAviso extends State<_HojaNuevoAviso> {
             const SizedBox(height: 12),
             TextField(
               controller: _titulo,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 prefixIcon: Icon(Icons.title),
-                hintText: 'Título',
+                hintText: 'Título'.tr,
               ),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: _mensaje,
               maxLines: 3,
-              decoration: const InputDecoration(hintText: 'Mensaje'),
+              decoration: InputDecoration(hintText: 'Mensaje'.tr),
             ),
             const SizedBox(height: 18),
-            BotonActiva(etiqueta: 'Publicar aviso', alPresionar: _publicar),
+            BotonActiva(etiqueta: 'Publicar aviso'.tr, alPresionar: _publicar),
           ],
         ),
       ),
@@ -469,14 +483,15 @@ class _EstadoHojaNuevoAviso extends State<_HojaNuevoAviso> {
   }
 }
 // ───────────────────── categorías de talleres ─────────────────────
-const _coloresCategoria = <({String nombre, int valor})>[
-  (nombre: 'Naranja', valor: 0xFFE08A3C),
-  (nombre: 'Rosa', valor: 0xFFD1457B),
-  (nombre: 'Morado', valor: 0xFF6C4FD1),
-  (nombre: 'Azul', valor: 0xFF3C8DE0),
-  (nombre: 'Verde', valor: 0xFF2E9E6B),
-  (nombre: 'Rojo', valor: 0xFFD64545),
-  (nombre: 'Amarillo', valor: 0xFFC9A227),
+List<({String nombre, int valor})> get _coloresCategoria =>
+    <({String nombre, int valor})>[
+  (nombre: 'Naranja'.tr, valor: 0xFFE08A3C),
+  (nombre: 'Rosa'.tr, valor: 0xFFD1457B),
+  (nombre: 'Morado'.tr, valor: 0xFF6C4FD1),
+  (nombre: 'Azul'.tr, valor: 0xFF3C8DE0),
+  (nombre: 'Verde'.tr, valor: 0xFF2E9E6B),
+  (nombre: 'Rojo'.tr, valor: 0xFFD64545),
+  (nombre: 'Amarillo'.tr, valor: 0xFFC9A227),
 ];
 
 String _claveCategoria(String texto) {
@@ -522,7 +537,7 @@ class _EstadoPantallaCategorias extends State<PantallaCategorias> {
             borderRadius: BorderRadius.circular(24),
           ),
           title: Text(
-            actual == null ? 'Nueva categoría' : 'Editar categoría',
+            actual == null ? 'Nueva categoría'.tr : 'Editar categoría'.tr,
             style: const TextStyle(
               fontWeight: FontWeight.w800,
               color: ColoresApp.navy,
@@ -536,9 +551,9 @@ class _EstadoPantallaCategorias extends State<PantallaCategorias> {
                   controller: nombre,
                   autofocus: true,
                   textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(
-                    labelText: 'Nombre',
-                    hintText: 'Ej. Deportes',
+                  decoration: InputDecoration(
+                    labelText: 'Nombre'.tr,
+                    hintText: 'Ej. Deportes'.tr,
                   ),
                   onChanged: (v) {
                     if (actual == null) clave.text = _claveCategoria(v);
@@ -548,16 +563,16 @@ class _EstadoPantallaCategorias extends State<PantallaCategorias> {
                 TextField(
                   controller: etiqueta,
                   textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(
-                    labelText: 'Etiqueta',
-                    hintText: 'Ej. Deportiva',
+                  decoration: InputDecoration(
+                    labelText: 'Etiqueta'.tr,
+                    hintText: 'Ej. Deportiva'.tr,
                   ),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: clave,
-                  decoration: const InputDecoration(
-                    labelText: 'Clave (para filtros)',
+                  decoration: InputDecoration(
+                    labelText: 'Clave (para filtros)'.tr,
                     hintText: 'deportes',
                   ),
                 ),
@@ -565,7 +580,7 @@ class _EstadoPantallaCategorias extends State<PantallaCategorias> {
                 DropdownButtonFormField<int>(
                   initialValue: color,
                   isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'Color'),
+                  decoration: InputDecoration(labelText: 'Color'.tr),
                   items: [
                     for (final c in _coloresCategoria)
                       DropdownMenuItem(
@@ -592,7 +607,7 @@ class _EstadoPantallaCategorias extends State<PantallaCategorias> {
                 DropdownButtonFormField<String>(
                   initialValue: icono,
                   isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'Ícono'),
+                  decoration: InputDecoration(labelText: 'Ícono'.tr),
                   items: [
                     for (final e in kIconos.entries)
                       DropdownMenuItem(
@@ -614,14 +629,14 @@ class _EstadoPantallaCategorias extends State<PantallaCategorias> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancelar'),
+              child: Text('Cancelar'.tr),
             ),
             FilledButton(
               onPressed: () {
                 if (nombre.text.trim().isEmpty) return;
                 Navigator.pop(ctx, true);
               },
-              child: Text(actual == null ? 'Agregar' : 'Guardar'),
+              child: Text(actual == null ? 'Agregar'.tr : 'Guardar'.tr),
             ),
           ],
         ),
@@ -661,15 +676,15 @@ class _EstadoPantallaCategorias extends State<PantallaCategorias> {
         avisoSnack(
           content: Text(
             creada == null
-                ? 'No se pudo crear la categoría'
-                : 'Categoría agregada',
+                ? 'No se pudo crear la categoría'.tr
+                : 'Categoría agregada'.tr,
           ),
         ),
       );
     } else {
       final error = await s.editarCategoria(cat);
       msg.showSnackBar(
-        avisoSnack(content: Text(error ?? 'Categoría actualizada')),
+        avisoSnack(content: Text(error ?? 'Categoría actualizada'.tr)),
       );
     }
   }
@@ -679,18 +694,17 @@ class _EstadoPantallaCategorias extends State<PantallaCategorias> {
     final msg = ScaffoldMessenger.of(context);
     final ok = await confirmarAccion(
       context,
-      titulo: '¿Eliminar categoría?',
+      titulo: '¿Eliminar categoría?'.tr,
       mensaje:
-          'Se quitará "${c.nombre}". Si hay talleres con esta categoría, '
-          'se ocultará pero no se borrarán los talleres.',
-      textoConfirmar: 'Eliminar',
+          'Se quitará "{0}". Si hay talleres con esta categoría, se ocultará pero no se borrarán los talleres.'.trp([c.nombre]),
+      textoConfirmar: 'Eliminar'.tr,
       icono: Icons.delete_outline_rounded,
       peligro: true,
     );
     if (!ok) return;
     final error = await s.eliminarCategoria(c.id);
     msg.showSnackBar(
-      avisoSnack(content: Text(error ?? 'Categoría eliminada')),
+      avisoSnack(content: Text(error ?? 'Categoría eliminada'.tr)),
     );
   }
 
@@ -698,23 +712,22 @@ class _EstadoPantallaCategorias extends State<PantallaCategorias> {
   Widget build(BuildContext context) {
     final cats = context.watch<EstadoApp>().categorias;
     return EstructuraSubpantalla(
-      title: 'Categorías',
+      title: 'Categorías'.tr,
       fallback: '/admin/perfil',
       child: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          const Text(
-            'Las categorías agrupan los talleres (Deportes, Cultura, etc.) '
-            'y son las que ven los alumnos al explorar.',
+          Text(
+            'Las categorías agrupan los talleres (Deportes, Cultura, etc.) y son las que ven los alumnos al explorar.'.tr,
             style: TextStyle(color: ColoresApp.muted, fontSize: 13),
           ),
           const SizedBox(height: 16),
           if (cats.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 24),
               child: Center(
                 child: Text(
-                  'No hay categorías todavía',
+                  'No hay categorías todavía'.tr,
                   style: TextStyle(color: ColoresApp.muted),
                 ),
               ),
@@ -742,7 +755,7 @@ class _EstadoPantallaCategorias extends State<PantallaCategorias> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         IconButton(
-                          tooltip: 'Editar',
+                          tooltip: 'Editar'.tr,
                           icon: const Icon(
                             Icons.edit_outlined,
                             color: ColoresApp.primary,
@@ -750,7 +763,7 @@ class _EstadoPantallaCategorias extends State<PantallaCategorias> {
                           onPressed: () => _abrirFormulario(actual: c),
                         ),
                         IconButton(
-                          tooltip: 'Eliminar',
+                          tooltip: 'Eliminar'.tr,
                           icon: const Icon(
                             Icons.delete_outline,
                             color: ColoresApp.danger,
@@ -766,7 +779,7 @@ class _EstadoPantallaCategorias extends State<PantallaCategorias> {
           FilledButton.icon(
             onPressed: () => _abrirFormulario(),
             icon: const Icon(Icons.add),
-            label: const Text('Agregar categoría'),
+            label: Text('Agregar categoría'.tr),
           ),
         ],
       ),

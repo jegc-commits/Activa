@@ -55,6 +55,21 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
+
+# Logo de la app (APK/web). Se genera con:  dart run flutter_launcher_icons
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/icon/icono_app.png"
+  adaptive_icon_background: "#093D85"
+  adaptive_icon_foreground: "assets/icon/icono_adaptativo.png"
+  min_sdk_android: 21
+  web:
+    generate: true
+    image_path: "assets/icon/icono_app.png"
+    background_color: "#093D85"
+    theme_color: "#093D85"
 
 flutter:
   uses-material-design: true
@@ -63,6 +78,7 @@ flutter:
     - assets/images/talleres/
     - assets/sounds/
     - assets/fuentes/
+    - assets/manuales/
     
   # Tipografía Century. Por ahora son archivos libres parecidos a Century Gothic.
   # Para usar la original, copia GOTHIC.TTF y GOTHICB.TTF de C:\Windows\Fonts

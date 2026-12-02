@@ -12,6 +12,7 @@ import '../../../nucleo/componentes/aparicion_suave.dart';
 import '../../../nucleo/componentes/boton_activa.dart';
 import '../../../nucleo/componentes/fondo_olas.dart';
 import '../../../nucleo/componentes/logo_app.dart';
+import '../../../nucleo/utilidades/traducciones.dart';
 
 class PantallaBienvenida extends StatelessWidget {
   const PantallaBienvenida({super.key});
@@ -51,7 +52,7 @@ class PantallaBienvenida extends StatelessWidget {
                       AparicionSuave(
                         delay: _ms * 250,
                         child: Text(
-                          'Activación de Clubes y Talleres Institucionales\npara la Vida Académica',
+                          'Activación de Clubes y Talleres Institucionales\npara la Vida Académica'.tr,
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             color: ColoresApp.sky.withValues(alpha: 0.95),
@@ -63,8 +64,8 @@ class PantallaBienvenida extends StatelessWidget {
                       const Spacer(flex: 2),
                       AparicionSuave(
                         delay: _ms * 350,
-                        child: const Text(
-                          'Tu escuela también\nse vive fuera del aula',
+                        child: Text(
+                          'Tu escuela también\nse vive fuera del aula'.tr,
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             color: Colors.white,
@@ -77,33 +78,33 @@ class PantallaBienvenida extends StatelessWidget {
                       const SizedBox(height: 22),
                       AparicionSuave(
                         delay: _ms * 450,
-                        child: const Row(
+                        child: Row(
                           children: [
                             Expanded(
                               child: _Beneficio(
                                 Icons.timer_outlined,
-                                'Suma horas',
+                                'Suma sesiones'.tr,
                               ),
                             ),
                             SizedBox(width: 10),
                             Expanded(
                               child: _Beneficio(
                                 Icons.groups_rounded,
-                                'Haz amigos',
+                                'Haz amigos'.tr,
                               ),
                             ),
                             SizedBox(width: 10),
                             Expanded(
                               child: _Beneficio(
                                 Icons.auto_awesome_rounded,
-                                'Vive experiencias',
+                                'Vive experiencias'.tr,
                               ),
                             ),
                             SizedBox(width: 10),
                             Expanded(
                               child: _Beneficio(
                                 Icons.trending_up_rounded,
-                                'Crece',
+                                'Crece'.tr,
                               ),
                             ),
                           ],
@@ -115,14 +116,14 @@ class PantallaBienvenida extends StatelessWidget {
                         child: Column(
                           children: [
                             BotonActiva(
-                              etiqueta: 'Iniciar sesión',
+                              etiqueta: 'Iniciar sesión'.tr,
 
                               variante: VarianteBoton.claro,
                               alPresionar: () => context.push('/inicio-sesion'),
                             ),
                             const SizedBox(height: 12),
                             BotonActiva(
-                              etiqueta: 'Crear cuenta',
+                              etiqueta: 'Crear cuenta'.tr,
                               variante: VarianteBoton.cristal,
                               alPresionar: () => context.push('/registro'),
                             ),
@@ -132,7 +133,7 @@ class PantallaBienvenida extends StatelessWidget {
                                 foregroundColor: ColoresApp.sky,
                               ),
                               onPressed: () => context.go('/alumno'),
-                              child: const Text('Explorar sin cuenta'),
+                              child: Text('Explorar sin cuenta'.tr),
                             ),
                           ],
                         ),

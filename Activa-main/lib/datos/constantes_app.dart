@@ -1,19 +1,18 @@
+import '../nucleo/utilidades/traducciones.dart';
+
 // ===================================================================
 // constantes_app.dart
 // Reglas y datos de configuración reales de ACTIVA (no son datos de
 // ejemplo). Antes vivían mezclados con los datos simulados.
 // ===================================================================
 
-/// Meta de sesiones paraescolares por cuatrimestre.
-const metaSesiones = 60;
-
 /// Periodo escolar que se muestra en la app, calculado con la fecha actual.
 String get periodoActual {
   final ahora = DateTime.now();
   final anio = ahora.year;
-  if (ahora.month >= 9) return 'Septiembre – Diciembre $anio';
-  if (ahora.month >= 5) return 'Mayo – Agosto $anio';
-  return 'Enero – Abril $anio';
+  if (ahora.month >= 9) return 'Septiembre – Diciembre {0}'.trp([anio]);
+  if (ahora.month >= 5) return 'Mayo – Agosto {0}'.trp([anio]);
+  return 'Enero – Abril {0}'.trp([anio]);
 }
 
 // ---- Cuenta de administrador que se crea la primera vez ----

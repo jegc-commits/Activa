@@ -14,6 +14,7 @@ import '../../../nucleo/tema/tema_app.dart';
 import '../../../nucleo/utilidades/formateadores.dart';
 import '../../../nucleo/utilidades/reglas_contrasena.dart';
 import '../../../nucleo/utilidades/validadores.dart';
+import '../../../nucleo/utilidades/traducciones.dart';
 
 // ===================================================================
 // LISTA DE ALUMNOS
@@ -42,11 +43,11 @@ class _EstadoPantallaAlumnosAdmin extends State<PantallaAlumnosAdmin> {
     final activar = !a.activo;
     final ok = await confirmarAccion(
       context,
-      titulo: activar ? '¿Activar alumno?' : '¿Desactivar alumno?',
+      titulo: activar ? '¿Activar alumno?'.tr : '¿Desactivar alumno?'.tr,
       mensaje: activar
-          ? '${a.nombreCompleto} podrá iniciar sesión otra vez.'
-          : '${a.nombreCompleto} ya no podrá iniciar sesión.',
-      textoConfirmar: activar ? 'Activar' : 'Desactivar',
+          ? '{0} podrá iniciar sesión otra vez.'.trp([a.nombreCompleto])
+          : '{0} ya no podrá iniciar sesión.'.trp([a.nombreCompleto]),
+      textoConfirmar: activar ? 'Activar'.tr : 'Desactivar'.tr,
       icono: activar ? Icons.check_circle_outline : Icons.block_rounded,
       peligro: !activar,
     );
@@ -56,7 +57,7 @@ class _EstadoPantallaAlumnosAdmin extends State<PantallaAlumnosAdmin> {
       avisoSnack(
         content: Text(
           error ??
-              (activar ? 'Alumno activado' : 'Alumno desactivado'),
+              (activar ? 'Alumno activado'.tr : 'Alumno desactivado'.tr),
         ),
       ),
     );
@@ -66,10 +67,10 @@ class _EstadoPantallaAlumnosAdmin extends State<PantallaAlumnosAdmin> {
     final s = context.read<EstadoApp>();
     final ok = await confirmarAccion(
       context,
-      titulo: '¿Restablecer contraseña?',
+      titulo: '¿Restablecer contraseña?'.tr,
       mensaje:
-          'Se creará una contraseña temporal nueva para ${a.nombreCompleto}.',
-      textoConfirmar: 'Restablecer',
+          'Se creará una contraseña temporal nueva para {0}.'.trp([a.nombreCompleto]),
+      textoConfirmar: 'Restablecer'.tr,
       icono: Icons.lock_reset_rounded,
       peligro: true,
     );
@@ -96,11 +97,10 @@ class _EstadoPantallaAlumnosAdmin extends State<PantallaAlumnosAdmin> {
     final msg = ScaffoldMessenger.of(context);
     final ok = await confirmarAccion(
       context,
-      titulo: '¿Eliminar alumno?',
+      titulo: '¿Eliminar alumno?'.tr,
       mensaje:
-          'Se borrará la cuenta de ${a.nombreCompleto} y sus inscripciones. '
-          'Esta acción no se puede deshacer.',
-      textoConfirmar: 'Eliminar',
+          'Se borrará la cuenta de {0} y sus inscripciones. Esta acción no se puede deshacer.'.trp([a.nombreCompleto]),
+      textoConfirmar: 'Eliminar'.tr,
       icono: Icons.delete_outline_rounded,
       peligro: true,
     );
@@ -108,7 +108,7 @@ class _EstadoPantallaAlumnosAdmin extends State<PantallaAlumnosAdmin> {
     final error = await s.eliminarAlumno(a.id);
     msg.showSnackBar(
       avisoSnack(
-        content: Text(error ?? 'Alumno eliminado'),
+        content: Text(error ?? 'Alumno eliminado'.tr),
       ),
     );
   }
@@ -131,7 +131,7 @@ class _EstadoPantallaAlumnosAdmin extends State<PantallaAlumnosAdmin> {
         .toList()
       ..sort();
     final lista = todos.where((a) {
-      final h = s.horasAlumno(a);
+      final h = s.sesionesAlumno(a);
       final ok = switch (_f) {
         1 => h > 0,
         2 => h == 0,
@@ -150,8 +150,8 @@ class _EstadoPantallaAlumnosAdmin extends State<PantallaAlumnosAdmin> {
       child: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          const Text(
-            'Alumnos',
+          Text(
+            'Alumnos'.tr,
             style: TextStyle(
               fontSize: 26,
               fontWeight: FontWeight.w800,
@@ -159,16 +159,16 @@ class _EstadoPantallaAlumnosAdmin extends State<PantallaAlumnosAdmin> {
             ),
           ),
           Text(
-            '${s.todosAlumnos.length} alumnos registrados',
+            '{0} alumnos registrados'.trp([s.todosAlumnos.length]),
             style: const TextStyle(color: Colors.black54, fontSize: 12),
           ),
           const SizedBox(height: 12),
           TextField(
             controller: _search,
             onChanged: (_) => setState(() {}),
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               prefixIcon: Icon(Icons.search),
-              hintText: 'Buscar por nombre o número de control',
+              hintText: 'Buscar por nombre o número de control'.tr,
             ),
           ),
           const SizedBox(height: 10),
@@ -177,9 +177,9 @@ class _EstadoPantallaAlumnosAdmin extends State<PantallaAlumnosAdmin> {
             child: Row(
               children: [
                 for (final (i, n) in [
-                  'Todos',
-                  'Con sesiones',
-                  'Sin sesiones',
+                  'Todos'.tr,
+                  'Con sesiones'.tr,
+                  'Sin sesiones'.tr,
                 ].indexed) ...[
                   ChoiceChip(
                     label: Text(n),
@@ -198,9 +198,9 @@ class _EstadoPantallaAlumnosAdmin extends State<PantallaAlumnosAdmin> {
                 child: DropdownButtonFormField<String?>(
                   initialValue: _grupoFiltro,
                   isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'Grupo'),
+                  decoration: InputDecoration(labelText: 'Grupo'.tr),
                   items: [
-                    const DropdownMenuItem(value: null, child: Text('Todos')),
+                    DropdownMenuItem(value: null, child: Text('Todos'.tr)),
                     for (final g in grupos)
                       DropdownMenuItem(value: g, child: Text(g)),
                   ],
@@ -212,9 +212,9 @@ class _EstadoPantallaAlumnosAdmin extends State<PantallaAlumnosAdmin> {
                 child: DropdownButtonFormField<String?>(
                   initialValue: _carreraFiltro,
                   isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'Especialidad'),
+                  decoration: InputDecoration(labelText: 'Especialidad'.tr),
                   items: [
-                    const DropdownMenuItem(value: null, child: Text('Todas')),
+                    DropdownMenuItem(value: null, child: Text('Todas'.tr)),
                     for (final c in carreras)
                       DropdownMenuItem(
                         value: c,
@@ -228,16 +228,16 @@ class _EstadoPantallaAlumnosAdmin extends State<PantallaAlumnosAdmin> {
           ),
           const SizedBox(height: 12),
           if (lista.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(top: 30),
-              child: Center(child: Text('No hay alumnos con ese filtro')),
+              child: Center(child: Text('No hay alumnos con ese filtro'.tr)),
             ),
           for (final a in lista)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: Builder(
                 builder: (_) {
-                  final h = s.horasAlumno(a);
+                  final h = s.sesionesAlumno(a);
                   final tieneSesiones = h > 0;
                   return TarjetaApp(
                     onTap: () =>
@@ -287,10 +287,10 @@ class _EstadoPantallaAlumnosAdmin extends State<PantallaAlumnosAdmin> {
                                   ),
                                 ),
                               if (!a.activo)
-                                const Padding(
+                                Padding(
                                   padding: EdgeInsets.only(top: 4),
                                   child: Text(
-                                    'Desactivado',
+                                    'Desactivado'.tr,
                                     style: TextStyle(
                                       color: ColoresApp.danger,
                                       fontSize: 10,
@@ -303,7 +303,7 @@ class _EstadoPantallaAlumnosAdmin extends State<PantallaAlumnosAdmin> {
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          '$h ${h == 1 ? 'sesión' : 'sesiones'}',
+                          textoSesiones(h),
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 12,
@@ -330,21 +330,21 @@ class _EstadoPantallaAlumnosAdmin extends State<PantallaAlumnosAdmin> {
                             }
                           },
                           itemBuilder: (_) => [
-                            const PopupMenuItem(
+                            PopupMenuItem(
                               value: 'editar',
-                              child: Text('Editar'),
+                              child: Text('Editar'.tr),
                             ),
                             PopupMenuItem(
                               value: 'estado',
-                              child: Text(a.activo ? 'Desactivar' : 'Activar'),
+                              child: Text(a.activo ? 'Desactivar'.tr : 'Activar'.tr),
                             ),
-                            const PopupMenuItem(
+                            PopupMenuItem(
                               value: 'contrasena',
-                              child: Text('Restablecer contraseña'),
+                              child: Text('Restablecer contraseña'.tr),
                             ),
-                            const PopupMenuItem(
+                            PopupMenuItem(
                               value: 'eliminar',
-                              child: Text('Eliminar'),
+                              child: Text('Eliminar'.tr),
                             ),
                           ],
                         ),
@@ -358,7 +358,7 @@ class _EstadoPantallaAlumnosAdmin extends State<PantallaAlumnosAdmin> {
           FilledButton.icon(
             onPressed: () => context.push('/admin/alumnos/nuevo'),
             icon: const Icon(Icons.person_add_alt_1_rounded),
-            label: const Text('Agregar alumno'),
+            label: Text('Agregar alumno'.tr),
           ),
         ],
       ),
@@ -466,11 +466,11 @@ class _EstadoPantallaFormularioAlumno extends State<PantallaFormularioAlumno> {
 
     final ok = await confirmarAccion(
       context,
-      titulo: _editando ? '¿Guardar cambios?' : '¿Agregar alumno?',
+      titulo: _editando ? '¿Guardar cambios?'.tr : '¿Agregar alumno?'.tr,
       mensaje: _editando
-          ? 'Se actualizarán los datos de $n $p.'
-          : 'Se dará de alta a $n $p con una contraseña temporal.',
-      textoConfirmar: _editando ? 'Guardar' : 'Agregar',
+          ? 'Se actualizarán los datos de {0} {1}.'.trp([n, p])
+          : 'Se dará de alta a {0} {1} con una contraseña temporal.'.trp([n, p]),
+      textoConfirmar: _editando ? 'Guardar'.tr : 'Agregar'.tr,
       icono: _editando ? Icons.save_rounded : Icons.person_add_alt_1_rounded,
     );
     if (!ok || !mounted) return;
@@ -502,7 +502,7 @@ class _EstadoPantallaFormularioAlumno extends State<PantallaFormularioAlumno> {
       );
       if (!mounted) return;
       router.pop();
-      msg.showSnackBar(avisoSnack(content: const Text('Alumno agregado')));
+      msg.showSnackBar(avisoSnack(content: Text('Alumno agregado'.tr)));
       return;
     }
 
@@ -529,17 +529,17 @@ class _EstadoPantallaFormularioAlumno extends State<PantallaFormularioAlumno> {
       return;
     }
     router.pop();
-    msg.showSnackBar(avisoSnack(content: const Text('Cambios guardados')));
+    msg.showSnackBar(avisoSnack(content: Text('Cambios guardados'.tr)));
   }
 
   @override
   Widget build(BuildContext context) {
     final s = context.watch<EstadoApp>();
     if (_editando && _edit == null) {
-      return const EstructuraSubpantalla(
-        title: 'Editar alumno',
+      return EstructuraSubpantalla(
+        title: 'Editar alumno'.tr,
         fallback: '/admin/alumnos',
-        child: Center(child: Text('No se encontró al alumno')),
+        child: Center(child: Text('No se encontró al alumno'.tr)),
       );
     }
 
@@ -551,7 +551,7 @@ class _EstadoPantallaFormularioAlumno extends State<PantallaFormularioAlumno> {
     }
 
     return EstructuraSubpantalla(
-      title: _editando ? 'Editar alumno' : 'Agregar alumno',
+      title: _editando ? 'Editar alumno'.tr : 'Agregar alumno'.tr,
       fallback: '/admin/alumnos',
       child: Form(
         key: _form,
@@ -566,9 +566,9 @@ class _EstadoPantallaFormularioAlumno extends State<PantallaFormularioAlumno> {
               textInputAction: TextInputAction.next,
               inputFormatters: formatoNombre(),
               decoration: const InputDecoration(prefixIcon: Icon(Icons.person)),
-              validator: (v) => validarNombre(v, campo: 'El nombre'),
+              validator: (v) => validarNombre(v, campo: 'El nombre'.tr),
             ),
-            _label('Apellido paterno'),
+            _label('Apellido paterno'.tr),
             TextFormField(
               controller: _pat,
               textCapitalization: TextCapitalization.words,
@@ -577,9 +577,9 @@ class _EstadoPantallaFormularioAlumno extends State<PantallaFormularioAlumno> {
               decoration: const InputDecoration(
                 prefixIcon: Icon(Icons.person_outline),
               ),
-              validator: (v) => validarNombre(v, campo: 'El apellido'),
+              validator: (v) => validarNombre(v, campo: 'El apellido'.tr),
             ),
-            _label('Apellido materno (opcional)'),
+            _label('Apellido materno (opcional)'.tr),
             TextFormField(
               controller: _mat,
               textCapitalization: TextCapitalization.words,
@@ -589,17 +589,17 @@ class _EstadoPantallaFormularioAlumno extends State<PantallaFormularioAlumno> {
                 prefixIcon: Icon(Icons.person_outline),
               ),
               validator: (v) =>
-                  validarNombre(v, campo: 'El apellido', obligatorio: false),
+                  validarNombre(v, campo: 'El apellido'.tr, obligatorio: false),
             ),
-            _label('Correo institucional'),
+            _label('Correo institucional'.tr),
             TextFormField(
               controller: _correo,
               keyboardType: TextInputType.emailAddress,
               textInputAction: TextInputAction.next,
               autocorrect: false,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 prefixIcon: Icon(Icons.email),
-                helperText: 'Con este correo inicia sesión',
+                helperText: 'Con este correo inicia sesión'.tr,
               ),
               validator: (v) {
                 final e = validarCorreoInstitucional(v);
@@ -608,10 +608,10 @@ class _EstadoPantallaFormularioAlumno extends State<PantallaFormularioAlumno> {
                 final repetido = s.todosAlumnos.any(
                   (a) => a.id != _edit?.id && a.correo == c,
                 );
-                return repetido ? 'Ese correo ya está registrado' : null;
+                return repetido ? 'Ese correo ya está registrado'.tr : null;
               },
             ),
-            _label('Número de control'),
+            _label('Número de control'.tr),
             TextFormField(
               controller: _control,
               keyboardType: TextInputType.number,
@@ -620,21 +620,21 @@ class _EstadoPantallaFormularioAlumno extends State<PantallaFormularioAlumno> {
                 FilteringTextInputFormatter.digitsOnly,
                 LengthLimitingTextInputFormatter(20),
               ],
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 prefixIcon: Icon(Icons.badge_outlined),
-                helperText: 'También sirve para iniciar sesión',
+                helperText: 'También sirve para iniciar sesión'.tr,
               ),
               validator: (v) {
                 final t = (v ?? '').trim();
-                if (t.isEmpty) return 'Campo requerido';
-                if (t.length < 5) return 'Mínimo 5 dígitos';
+                if (t.isEmpty) return 'Campo requerido'.tr;
+                if (t.length < 5) return 'Mínimo 5 dígitos'.tr;
                 final repetido = s.todosAlumnos.any(
                   (a) => a.id != _edit?.id && a.numeroControl == t,
                 );
-                return repetido ? 'Ese número de control ya existe' : null;
+                return repetido ? 'Ese número de control ya existe'.tr : null;
               },
             ),
-            _label('Grupo'),
+            _label('Grupo'.tr),
             TextFormField(
               controller: _grupo,
               textCapitalization: TextCapitalization.characters,
@@ -648,11 +648,11 @@ class _EstadoPantallaFormularioAlumno extends State<PantallaFormularioAlumno> {
               ),
               validator: (v) {
                 final t = (v ?? '').trim();
-                if (t.isEmpty) return 'Campo requerido';
+                if (t.isEmpty) return 'Campo requerido'.tr;
                 return null;
               },
             ),
-            _label('Especialidad'),
+            _label('Especialidad'.tr),
             DropdownButtonFormField<String>(
               initialValue: _carrera,
               isExpanded: true,
@@ -668,9 +668,9 @@ class _EstadoPantallaFormularioAlumno extends State<PantallaFormularioAlumno> {
               ],
               onChanged: (v) => setState(() => _carrera = v),
               validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? 'Elige una especialidad' : null,
+                  (v == null || v.trim().isEmpty) ? 'Elige una especialidad'.tr : null,
             ),
-            _label('Teléfono (opcional)'),
+            _label('Teléfono (opcional)'.tr),
             TextFormField(
               controller: _telefono,
               keyboardType: TextInputType.phone,
@@ -683,17 +683,17 @@ class _EstadoPantallaFormularioAlumno extends State<PantallaFormularioAlumno> {
               ),
             ),
             if (!_editando) ...[
-              _label('Contraseña'),
+              _label('Contraseña'.tr),
               TextFormField(
                 controller: _pass,
                 autocorrect: false,
                 decoration: InputDecoration(
                   prefixIcon: const Icon(Icons.key_rounded),
                   helperText:
-                      'Se la das al alumno; puede cambiarla desde su perfil',
+                      'Se la das al alumno; puede cambiarla desde su perfil'.tr,
                   helperMaxLines: 2,
                   suffixIcon: IconButton(
-                    tooltip: 'Generar otra',
+                    tooltip: 'Generar otra'.tr,
                     icon: const Icon(Icons.refresh_rounded),
                     onPressed: () => setState(
                       () => _pass.text = AlmacenCuentas.generarTemporal(),
@@ -702,7 +702,7 @@ class _EstadoPantallaFormularioAlumno extends State<PantallaFormularioAlumno> {
                 ),
                 validator: (v) => ReglasContrasena(v ?? '').valid
                     ? null
-                    : 'Mínimo 8 caracteres, una mayúscula y un número',
+                    : 'Mínimo 8 caracteres, una mayúscula y un número'.tr,
               ),
             ],
             if (_editando) ...[
@@ -711,12 +711,12 @@ class _EstadoPantallaFormularioAlumno extends State<PantallaFormularioAlumno> {
                 contentPadding: EdgeInsets.zero,
                 value: _activo,
                 onChanged: (v) => setState(() => _activo = v),
-                title: const Text(
-                  'Alumno activo',
+                title: Text(
+                  'Alumno activo'.tr,
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
-                subtitle: const Text(
-                  'Si lo desactivas ya no podrá iniciar sesión',
+                subtitle: Text(
+                  'Si lo desactivas ya no podrá iniciar sesión'.tr,
                   style: TextStyle(fontSize: 12),
                 ),
               ),
@@ -725,7 +725,7 @@ class _EstadoPantallaFormularioAlumno extends State<PantallaFormularioAlumno> {
             FilledButton(
               onPressed: _guardando ? null : _guardar,
               child: Text(
-                _editando ? 'Guardar cambios' : 'Guardar alumno',
+                _editando ? 'Guardar cambios'.tr : 'Guardar alumno'.tr,
               ),
             ),
             const SizedBox(height: 12),
@@ -749,17 +749,17 @@ Future<void> _mostrarContrasenaTemporal(
     builder: (ctx) => AlertDialog(
       backgroundColor: Colors.white,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-      title: const Text(
-        'Contraseña temporal',
+      title: Text(
+        'Contraseña temporal'.tr,
         style: TextStyle(fontWeight: FontWeight.w800, color: ColoresApp.navy),
       ),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Entrégasela a $nombre. Entra con:'),
+          Text('Entrégasela a {0}. Entra con:'.trp([nombre])),
           const SizedBox(height: 10),
-          Text('Correo: $correo', style: const TextStyle(fontSize: 13)),
+          Text('Correo: {0}'.trp([correo]), style: const TextStyle(fontSize: 13)),
           const SizedBox(height: 6),
           Container(
             width: double.infinity,
@@ -778,8 +778,8 @@ Future<void> _mostrarContrasenaTemporal(
             ),
           ),
           const SizedBox(height: 10),
-          const Text(
-            'Después de cerrar esta ventana ya no se podrá volver a ver.',
+          Text(
+            'Después de cerrar esta ventana ya no se podrá volver a ver.'.tr,
             style: TextStyle(fontSize: 12, color: ColoresApp.muted),
           ),
         ],
@@ -787,11 +787,11 @@ Future<void> _mostrarContrasenaTemporal(
       actions: [
         TextButton(
           onPressed: () => Clipboard.setData(ClipboardData(text: contrasena)),
-          child: const Text('Copiar'),
+          child: Text('Copiar'.tr),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(ctx),
-          child: const Text('Listo'),
+          child: Text('Listo'.tr),
         ),
       ],
     ),

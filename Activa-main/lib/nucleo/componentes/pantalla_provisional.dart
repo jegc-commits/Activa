@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../utilidades/traducciones.dart';
 
 class PantallaProvisional extends StatelessWidget {
   const PantallaProvisional(this.title, {super.key});
@@ -12,7 +13,7 @@ class PantallaProvisional extends StatelessWidget {
       child: FilledButton(
         style: FilledButton.styleFrom(minimumSize: const Size(200, 48)),
         onPressed: () => context.go('/bienvenida'),
-        child: const Text('Cerrar sesión'),
+        child: Text('Cerrar sesión'.tr),
       ),
     ),
   );

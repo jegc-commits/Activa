@@ -11,6 +11,7 @@ import '../../../nucleo/componentes/tarjeta_app.dart';
 import '../../../nucleo/componentes/tarjeta_estadistica.dart';
 import '../../../datos/estado_app.dart';
 import '../../../datos/constantes_app.dart';
+import '../../../nucleo/utilidades/traducciones.dart';
 
 class PantallaInicioAdmin extends StatelessWidget {
   const PantallaInicioAdmin({super.key});
@@ -52,7 +53,7 @@ class PantallaInicioAdmin extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Panel de Administración',
+                      'Panel de Administración'.tr,
                       style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.w800,
@@ -60,7 +61,7 @@ class PantallaInicioAdmin extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      'Ciclo $periodoActual',
+                      'Ciclo {0}'.trp([periodoActual]),
                       style: TextStyle(color: Colors.black54, fontSize: 12),
                     ),
                   ],
@@ -79,7 +80,7 @@ class PantallaInicioAdmin extends StatelessWidget {
                 child: TarjetaEstadistica(
                   Icons.groups,
                   '${s.todosAlumnos.length}',
-                  'Estudiantes',
+                  'Estudiantes'.tr,
                 ),
               ),
               const SizedBox(width: 10),
@@ -87,7 +88,7 @@ class PantallaInicioAdmin extends StatelessWidget {
                 child: TarjetaEstadistica(
                   Icons.star,
                   '${s.talleres.length}',
-                  'Talleres',
+                  'Talleres'.tr,
                 ),
               ),
             ],
@@ -99,7 +100,7 @@ class PantallaInicioAdmin extends StatelessWidget {
                 child: TarjetaEstadistica(
                   Icons.check_circle,
                   '${s.totalInscripciones}',
-                  'Inscripciones',
+                  'Inscripciones'.tr,
                 ),
               ),
               const SizedBox(width: 10),
@@ -107,7 +108,7 @@ class PantallaInicioAdmin extends StatelessWidget {
                 child: TarjetaEstadistica(
                   Icons.event_seat,
                   '${s.totalCupos}',
-                  'Cupos disp.',
+                  'Cupos disp.'.tr,
                 ),
               ),
             ],
@@ -117,19 +118,19 @@ class PantallaInicioAdmin extends StatelessWidget {
             children: [
               _action(
                 Icons.add,
-                'Nueva Taller',
+                'Nuevo taller'.tr,
                 () => context.push('/admin/taller/nuevo'),
               ),
               const SizedBox(width: 10),
               _action(
                 Icons.person_add,
-                'Instructores',
+                'Instructores'.tr,
                 () => context.push('/admin/instructores'),
               ),
               const SizedBox(width: 10),
               _action(
                 Icons.bar_chart,
-                'Reportes',
+                'Reportes'.tr,
                 () => context.go('/admin/reportes'),
               ),
             ],
@@ -139,21 +140,21 @@ class PantallaInicioAdmin extends StatelessWidget {
             children: [
               _action(
                 Icons.groups,
-                'Alumnos',
+                'Alumnos'.tr,
                 () => context.go('/admin/alumnos'),
               ),
               const SizedBox(width: 10),
               _action(
                 Icons.admin_panel_settings_rounded,
-                'Administradores',
+                'Administradores'.tr,
                 () => context.push('/admin/administradores'),
               ),
             ],
           ),
           if (casi.isNotEmpty) ...[
             const SizedBox(height: 20),
-            const Text(
-              'Por revisar',
+            Text(
+              'Por revisar'.tr,
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
@@ -170,16 +171,16 @@ class PantallaInicioAdmin extends StatelessWidget {
                     child: const Icon(Icons.star, color: ColoresApp.danger),
                   ),
                   const SizedBox(width: 12),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Taller casi llenas',
+                          'Talleres casi llenos'.tr,
                           style: TextStyle(fontWeight: FontWeight.bold),
                         ),
                         Text(
-                          'Con 3 cupos o menos',
+                          'Con 3 cupos o menos'.tr,
                           style: TextStyle(color: Colors.black54, fontSize: 11),
                         ),
                       ],
@@ -194,8 +195,8 @@ class PantallaInicioAdmin extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 20),
-          const Text(
-            'Talleres activos',
+          Text(
+            'Talleres activos'.tr,
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,

@@ -16,6 +16,7 @@ import '../../../modelos/enums.dart';
 import '../../../nucleo/componentes/estructura_autenticacion.dart';
 import '../../../nucleo/componentes/boton_activa.dart';
 import '../../../nucleo/componentes/avisos.dart';
+import '../../../nucleo/utilidades/traducciones.dart';
 
 class PantallaInicioSesion extends StatefulWidget {
   const PantallaInicioSesion({super.key});
@@ -58,8 +59,8 @@ class _EstadoPantallaInicioSesion extends State<PantallaInicioSesion> {
       case EstadoAcceso.desactivado:
         mensajes.showSnackBar(
           avisoSnack(
-            content: const Text(
-              'Error: tu cuenta está desactivada. Habla con la coordinación',
+            content: Text(
+              'Error: tu cuenta está desactivada. Habla con la coordinación'.tr,
             ),
           ),
         );
@@ -67,7 +68,7 @@ class _EstadoPantallaInicioSesion extends State<PantallaInicioSesion> {
       case EstadoAcceso.incorrecto:
       case EstadoAcceso.noEncontrado:
         mensajes.showSnackBar(
-          avisoSnack(content: const Text('Usuario o contraseña incorrectos')),
+          avisoSnack(content: Text('Usuario o contraseña incorrectos'.tr)),
         );
         return;
     }
@@ -97,8 +98,8 @@ class _EstadoPantallaInicioSesion extends State<PantallaInicioSesion> {
       case EstadoAcceso.desactivado:
         mensajes.showSnackBar(
           avisoSnack(
-            content: const Text(
-              'Error: tu cuenta está desactivada. Habla con la coordinación',
+            content: Text(
+              'Error: tu cuenta está desactivada. Habla con la coordinación'.tr,
             ),
           ),
         );
@@ -107,8 +108,7 @@ class _EstadoPantallaInicioSesion extends State<PantallaInicioSesion> {
         mensajes.showSnackBar(
           avisoSnack(
             content: Text(
-              'No hay ninguna cuenta de ACTIVA con ${r.correo}. '
-              'Crea tu cuenta primero con tu correo institucional',
+              'No hay ninguna cuenta de ACTIVA con {0}. Crea tu cuenta primero con tu correo institucional'.trp([r.correo]),
             ),
           ),
         );
@@ -118,15 +118,15 @@ class _EstadoPantallaInicioSesion extends State<PantallaInicioSesion> {
   @override
   Widget build(BuildContext context) {
     return EstructuraAutenticacion(
-      title: 'Inicia sesión',
-      subtitle: 'Bienvenido de vuelta a ACTIVA',
+      title: 'Inicia sesión'.tr,
+      subtitle: 'Bienvenido de vuelta a ACTIVA'.tr,
       child: Form(
         key: _formKey,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Usuario, matrícula o correo',
+            Text(
+              'Usuario, matrícula o correo'.tr,
               style: TextStyle(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 8),
@@ -134,16 +134,16 @@ class _EstadoPantallaInicioSesion extends State<PantallaInicioSesion> {
               controller: _userCtrl,
               keyboardType: TextInputType.emailAddress,
               autocorrect: false,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 prefixIcon: Icon(Icons.person_outline_rounded),
-                hintText: 'usuario, correo o matrícula',
+                hintText: 'usuario, correo o matrícula'.tr,
               ),
               validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? 'Campo requerido' : null,
+                  (v == null || v.trim().isEmpty) ? 'Campo requerido'.tr : null,
             ),
             const SizedBox(height: 16),
-            const Text(
-              'Contraseña',
+            Text(
+              'Contraseña'.tr,
               style: TextStyle(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 8),
@@ -162,7 +162,7 @@ class _EstadoPantallaInicioSesion extends State<PantallaInicioSesion> {
                 ),
               ),
               validator: (v) =>
-                  (v == null || v.isEmpty) ? 'Campo requerido' : null,
+                  (v == null || v.isEmpty) ? 'Campo requerido'.tr : null,
             ),
             Row(
               children: [
@@ -170,16 +170,16 @@ class _EstadoPantallaInicioSesion extends State<PantallaInicioSesion> {
                   value: _remember,
                   onChanged: (v) => setState(() => _remember = v ?? false),
                 ),
-                const Text('Recordarme'),
+                Text('Recordarme'.tr),
                 const Spacer(),
                 TextButton(
                   onPressed: () => context.push('/olvide-contrasena'),
-                  child: const Text('¿Olvidaste tu contraseña?'),
+                  child: Text('¿Olvidaste tu contraseña?'.tr),
                 ),
               ],
             ),
             const SizedBox(height: 8),
-            BotonActiva(etiqueta: 'Iniciar sesión', alPresionar: _submit),
+            BotonActiva(etiqueta: 'Iniciar sesión'.tr, alPresionar: _submit),
             if (ServicioAutenticacionGoogle.instancia.disponible) ...[
               const SizedBox(height: 16),
               Row(
@@ -187,14 +187,14 @@ class _EstadoPantallaInicioSesion extends State<PantallaInicioSesion> {
                   const Expanded(child: Divider()),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 10),
-                    child: Text('o', style: TextStyle(color: Colors.grey[500])),
+                    child: Text('o'.tr, style: TextStyle(color: Colors.grey[500])),
                   ),
                   const Expanded(child: Divider()),
                 ],
               ),
               const SizedBox(height: 16),
               BotonActiva(
-                etiqueta: 'Continuar con Google',
+                etiqueta: 'Continuar con Google'.tr,
                 variante: VarianteBoton.contorno,
                 icono: Icons.account_circle_rounded,
                 alPresionar: _entrarConGoogle,
@@ -202,7 +202,7 @@ class _EstadoPantallaInicioSesion extends State<PantallaInicioSesion> {
             ],
             const SizedBox(height: 12),
             BotonActiva(
-              etiqueta: 'Explorar sin cuenta',
+              etiqueta: 'Explorar sin cuenta'.tr,
               variante: VarianteBoton.contorno,
               alPresionar: () {
                 context.read<EstadoApp>().usarCuenta(null);
@@ -214,7 +214,7 @@ class _EstadoPantallaInicioSesion extends State<PantallaInicioSesion> {
             Center(
               child: TextButton(
                 onPressed: () => context.push('/registro'),
-                child: const Text('¿No tienes cuenta? Crear cuenta'),
+                child: Text('¿No tienes cuenta? Crear cuenta'.tr),
               ),
             ),
           ],

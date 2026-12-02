@@ -11,6 +11,7 @@ import '../../../nucleo/utilidades/reglas_contrasena.dart';
 import '../../../nucleo/utilidades/validadores.dart';
 import '../../../nucleo/componentes/estructura_autenticacion.dart';
 import '../../../nucleo/componentes/avisos.dart';
+import '../../../nucleo/utilidades/traducciones.dart';
 
 class PantallaRegistro extends StatefulWidget {
   const PantallaRegistro({super.key});
@@ -61,7 +62,7 @@ class _EstadoPantallaRegistro extends State<PantallaRegistro> {
     if (!_form2.currentState!.validate()) return;
     if (!_terms) {
       ScaffoldMessenger.of(context).showSnackBar(
-        avisoSnack(content: const Text('Acepta los términos para continuar')),
+        avisoSnack(content: Text('Acepta los términos para continuar'.tr)),
       );
       return;
     }
@@ -93,13 +94,13 @@ class _EstadoPantallaRegistro extends State<PantallaRegistro> {
       return;
     }
     mensajes.showSnackBar(
-      avisoSnack(content: const Text('Cuenta creada. Ya puedes iniciar sesión')),
+      avisoSnack(content: Text('Cuenta creada. Ya puedes iniciar sesión'.tr)),
     );
     context.go('/inicio-sesion');
   }
 
   String? _required(String? v) =>
-      (v == null || v.trim().isEmpty) ? 'Campo requerido' : null;
+      (v == null || v.trim().isEmpty) ? 'Campo requerido'.tr : null;
 
   Widget _etiqueta(String t) =>
       Text(t, style: const TextStyle(fontWeight: FontWeight.bold));
@@ -107,10 +108,10 @@ class _EstadoPantallaRegistro extends State<PantallaRegistro> {
   @override
   Widget build(BuildContext context) {
     return EstructuraAutenticacion(
-      title: 'Crea tu cuenta',
+      title: 'Crea tu cuenta'.tr,
       subtitle: _step == 0
-          ? 'Paso 1 de 2 · Tus datos'
-          : 'Paso 2 de 2 · Tu contraseña',
+          ? 'Paso 1 de 2 · Tus datos'.tr
+          : 'Paso 2 de 2 · Tu contraseña'.tr,
       onBack: () => _step == 1
           ? setState(() => _step = 0)
           : (context.canPop() ? context.pop() : context.go('/bienvenida')),
@@ -156,7 +157,7 @@ class _EstadoPantallaRegistro extends State<PantallaRegistro> {
           textInputAction: TextInputAction.next,
           inputFormatters: formatoNombre(),
           decoration: const InputDecoration(prefixIcon: Icon(Icons.person)),
-          validator: (v) => validarNombre(v, campo: 'El nombre'),
+          validator: (v) => validarNombre(v, campo: 'El nombre'.tr),
         ),
         const SizedBox(height: 16),
 
@@ -168,7 +169,7 @@ class _EstadoPantallaRegistro extends State<PantallaRegistro> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _etiqueta('Apellido paterno'),
+                  _etiqueta('Apellido paterno'.tr),
                   const SizedBox(height: 8),
                   TextFormField(
                     controller: _paterno,
@@ -178,7 +179,7 @@ class _EstadoPantallaRegistro extends State<PantallaRegistro> {
                     decoration: const InputDecoration(
                       prefixIcon: Icon(Icons.person_outline),
                     ),
-                    validator: (v) => validarNombre(v, campo: 'El apellido'),
+                    validator: (v) => validarNombre(v, campo: 'El apellido'.tr),
                   ),
                 ],
               ),
@@ -188,7 +189,7 @@ class _EstadoPantallaRegistro extends State<PantallaRegistro> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _etiqueta('Apellido materno (opcional)'),
+                  _etiqueta('Apellido materno (opcional)'.tr),
                   const SizedBox(height: 8),
                   TextFormField(
                     controller: _materno,
@@ -200,7 +201,7 @@ class _EstadoPantallaRegistro extends State<PantallaRegistro> {
                     ),
                     validator: (v) => validarNombre(
                       v,
-                      campo: 'El apellido',
+                      campo: 'El apellido'.tr,
                       obligatorio: false,
                     ),
                   ),
@@ -219,7 +220,7 @@ class _EstadoPantallaRegistro extends State<PantallaRegistro> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _etiqueta('Matrícula'),
+                  _etiqueta('Matrícula'.tr),
                   const SizedBox(height: 8),
                   TextFormField(
                     controller: _control,
@@ -234,7 +235,7 @@ class _EstadoPantallaRegistro extends State<PantallaRegistro> {
                     ),
                     validator: (v) => RegExp(r'^\d{10}$').hasMatch(v ?? '')
                         ? null
-                        : '10 dígitos',
+                        : '10 dígitos'.tr,
                   ),
                 ],
               ),
@@ -244,7 +245,7 @@ class _EstadoPantallaRegistro extends State<PantallaRegistro> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _etiqueta('Grupo'),
+                  _etiqueta('Grupo'.tr),
                   const SizedBox(height: 8),
                   TextFormField(
                     controller: _grupo,
@@ -268,7 +269,7 @@ class _EstadoPantallaRegistro extends State<PantallaRegistro> {
         const SizedBox(height: 16),
 
         // ---------- Correo ----------
-        _etiqueta('Correo electrónico'),
+        _etiqueta('Correo electrónico'.tr),
         const SizedBox(height: 8),
         TextFormField(
           controller: _correo,
@@ -283,15 +284,14 @@ class _EstadoPantallaRegistro extends State<PantallaRegistro> {
         const SizedBox(height: 16),
 
         // ---------- Especialidad ----------
-        _etiqueta('Especialidad'),
+        _etiqueta('Especialidad'.tr),
         const SizedBox(height: 8),
         Builder(
           builder: (context) {
             final especialidades = context.watch<EstadoApp>().especialidades;
             if (especialidades.isEmpty) {
-              return const Text(
-                'Todavía no hay especialidades registradas. Pide al '
-                'administrador que agregue al menos una.',
+              return Text(
+                'Todavía no hay especialidades registradas. Pide al administrador que agregue al menos una.'.tr,
                 style: TextStyle(color: Colors.black54, fontSize: 12),
               );
             }
@@ -309,16 +309,16 @@ class _EstadoPantallaRegistro extends State<PantallaRegistro> {
                   ),
               ],
               onChanged: (v) => setState(() => _carrera = v),
-              validator: (v) => v == null ? 'Selecciona tu especialidad' : null,
+              validator: (v) => v == null ? 'Selecciona tu especialidad'.tr : null,
             );
           },
         ),
         const SizedBox(height: 28),
-        FilledButton(onPressed: _next, child: const Text('Continuar')),
+        FilledButton(onPressed: _next, child: Text('Continuar'.tr)),
         Center(
           child: TextButton(
             onPressed: () => context.go('/inicio-sesion'),
-            child: const Text('¿Ya tienes cuenta? Inicia sesión'),
+            child: Text('¿Ya tienes cuenta? Inicia sesión'.tr),
           ),
         ),
       ],
@@ -332,7 +332,7 @@ class _EstadoPantallaRegistro extends State<PantallaRegistro> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _etiqueta('Contraseña'),
+          _etiqueta('Contraseña'.tr),
           const SizedBox(height: 8),
           TextFormField(
             controller: _pass,
@@ -347,7 +347,7 @@ class _EstadoPantallaRegistro extends State<PantallaRegistro> {
             ),
             validator: (v) => ReglasContrasena(v ?? '').valid
                 ? null
-                : 'No cumple los requisitos',
+                : 'No cumple los requisitos'.tr,
           ),
           const SizedBox(height: 8),
           Row(
@@ -376,7 +376,7 @@ class _EstadoPantallaRegistro extends State<PantallaRegistro> {
               ),
             ),
           const SizedBox(height: 16),
-          _etiqueta('Confirmar contraseña'),
+          _etiqueta('Confirmar contraseña'.tr),
           const SizedBox(height: 8),
           TextFormField(
             controller: _pass2,
@@ -385,12 +385,12 @@ class _EstadoPantallaRegistro extends State<PantallaRegistro> {
               prefixIcon: Icon(Icons.lock_outline),
             ),
             validator: (v) =>
-                v == _pass.text ? null : 'Las contraseñas no coinciden',
+                v == _pass.text ? null : 'Las contraseñas no coinciden'.tr,
           ),
           const SizedBox(height: 16),
-          _Requisito('Mínimo 8 caracteres', rules.minLength),
-          _Requisito('Una letra mayúscula y un número', rules.upperAndDigit),
-          _Requisito('Un carácter especial (@, #, \$, !)', rules.special),
+          _Requisito('Mínimo 8 caracteres'.tr, rules.minLength),
+          _Requisito('Una letra mayúscula y un número'.tr, rules.upperAndDigit),
+          _Requisito('Un carácter especial (@, #, \$, !)'.tr, rules.special),
                Material(
             color: Colors.transparent,
             child: CheckboxListTile(
@@ -398,18 +398,18 @@ class _EstadoPantallaRegistro extends State<PantallaRegistro> {
               controlAffinity: ListTileControlAffinity.leading,
               value: _terms,
               onChanged: (v) => setState(() => _terms = v ?? false),
-              title: const Text(
-                'Acepto los términos de uso y el aviso de privacidad de ACTIVA.',
+              title: Text(
+                'Acepto los términos de uso y el aviso de privacidad de ACTIVA.'.tr,
                 style: TextStyle(fontSize: 12),
               ),
             ),
           ),
           const SizedBox(height: 16),
-          FilledButton(onPressed: _create, child: const Text('Crear cuenta')),
+          FilledButton(onPressed: _create, child: Text('Crear cuenta'.tr)),
           Center(
             child: TextButton(
               onPressed: () => setState(() => _step = 0),
-              child: const Text('¿Necesitas cambiar algo? Regresar'),
+              child: Text('¿Necesitas cambiar algo? Regresar'.tr),
             ),
           ),
         ],

@@ -10,6 +10,7 @@ import '../../../nucleo/componentes/aparicion_suave.dart';
 import '../../../nucleo/utilidades/textos.dart';
 import '../../../datos/estado_app.dart';
 import '../componentes/tarjeta_actividad.dart';
+import '../../../nucleo/utilidades/traducciones.dart';
 
 // esta pantalla sí tiene estado porque cambia el texto buscado y el filtro
 class PantallaExplorar extends StatefulWidget {
@@ -144,7 +145,7 @@ class _EstadoPantallaExplorar extends State<PantallaExplorar> {
                   for (final c in state.categorias) ...[
                     const SizedBox(width: 8),
                     _chip(
-                      c.nombre,
+                      c.nombre.tr,
                       _cat == c.clave,
                       () => setState(() => _cat = c.clave),
                     ),

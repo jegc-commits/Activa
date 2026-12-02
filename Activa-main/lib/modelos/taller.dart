@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'categoria.dart';
 import 'enums.dart';
 import 'usuario.dart';
+import '../nucleo/utilidades/traducciones.dart';
 
 class Horario {
   final Dia dia;
@@ -31,7 +32,6 @@ class Taller {
   final Categoria categoria;
   final String lugar;
   final int cupoMaximo;
-  final int horasOtorga;
   final bool activo;
   final Instructor instructor;
   final List<Horario> horarios;
@@ -46,7 +46,6 @@ class Taller {
     required this.categoria,
     required this.lugar,
     required this.cupoMaximo,
-    this.horasOtorga = 60,
     this.activo = true,
     required this.instructor,
     required this.horarios,
@@ -62,7 +61,6 @@ class Taller {
     Categoria? categoria,
     String? lugar,
     int? cupoMaximo,
-    int? horasOtorga,
     bool? activo,
     Instructor? instructor,
     List<Horario>? horarios,
@@ -76,7 +74,6 @@ class Taller {
     categoria: categoria ?? this.categoria,
     lugar: lugar ?? this.lugar,
     cupoMaximo: cupoMaximo ?? this.cupoMaximo,
-    horasOtorga: horasOtorga ?? this.horasOtorga,
     activo: activo ?? this.activo,
     instructor: instructor ?? this.instructor,
     horarios: horarios ?? this.horarios,
@@ -90,13 +87,11 @@ class Taller {
 
   // "Lun y Jue | 17:00 – 18:30"
   String get horarioTexto {
-    final dias = horarios.map((h) => h.dia.corto).join(' y ');
+    final dias = horarios.map((h) => h.dia.corto).join(' ${'y'.tr} ');
     final h = horarios.first;
     return '$dias | ${h.horaInicio} – ${h.horaFin}';
   }
 
-  // Horas que suma una sesión (el modelo guarda horas enteras: 1.5 h -> 2)
-  int get horasPorSesion => (horarios.first.minutos / 60).round();
 
   Horario horarioDe(DateTime d) => horarios.firstWhere(
     (h) => h.dia.weekday == d.weekday,

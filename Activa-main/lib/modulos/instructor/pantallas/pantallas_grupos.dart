@@ -8,6 +8,7 @@ import '../../../nucleo/componentes/tarjeta_app.dart';
 import '../../../nucleo/componentes/estructura_subpantalla.dart';
 import '../../../datos/estado_app.dart';
 import '../../alumno/componentes/miniatura_taller.dart';
+import '../../../nucleo/utilidades/traducciones.dart';
 
 class PantallaGrupos extends StatelessWidget {
   const PantallaGrupos({super.key, this.conAtras = false});
@@ -21,8 +22,8 @@ class PantallaGrupos extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          const Text(
-            'Mis grupos',
+          Text(
+            'Mis grupos'.tr,
             style: TextStyle(
               fontSize: 26,
               fontWeight: FontWeight.w800,
@@ -30,7 +31,9 @@ class PantallaGrupos extends StatelessWidget {
             ),
           ),
           Text(
-            '${grupos.length} ${grupos.length == 1 ? 'grupo activo' : 'grupos activos'} este cuatrimestre',
+            grupos.length == 1
+                ? '1 grupo activo este cuatrimestre'.tr
+                : '{0} grupos activos este cuatrimestre'.trp([grupos.length]),
             style: const TextStyle(color: Colors.black54, fontSize: 12),
           ),
           const SizedBox(height: 14),
@@ -111,7 +114,7 @@ class PantallaGrupos extends StatelessWidget {
                             onPressed: () =>
                                 context.push('/instructor/grupo/${t.id}'),
                             icon: const Icon(Icons.groups, size: 18),
-                            label: const Text('Ver alumnos'),
+                            label: Text('Ver alumnos'.tr),
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -124,7 +127,7 @@ class PantallaGrupos extends StatelessWidget {
                               '/instructor/pasar-lista/${t.id}?fecha=${fechaIso(t.sesionReciente())}',
                             ),
                             icon: const Icon(Icons.check_circle, size: 18),
-                            label: const Text('Pasar lista'),
+                            label: Text('Pasar lista'.tr),
                           ),
                         ),
                       ],
@@ -139,7 +142,7 @@ class PantallaGrupos extends StatelessWidget {
 
     return conAtras
         ? EstructuraSubpantalla(
-            title: 'Mis grupos',
+            title: 'Mis grupos'.tr,
             fallback: '/instructor/perfil',
             child: cuerpo,
           )
@@ -186,9 +189,9 @@ class _EstadoPantallaAlumnosGrupo extends State<PantallaAlumnosGrupo> {
           TextField(
             controller: _search,
             onChanged: (_) => setState(() {}),
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               prefixIcon: Icon(Icons.search),
-              hintText: 'Buscar alumno o número de control',
+              hintText: 'Buscar alumno o número de control'.tr,
             ),
           ),
           const SizedBox(height: 12),
@@ -196,28 +199,28 @@ class _EstadoPantallaAlumnosGrupo extends State<PantallaAlumnosGrupo> {
             spacing: 8,
             children: [
               Chip(label: Text('${t.inscritos} inscritos')),
-              Chip(label: Text('${t.cuposDisponibles} lugares disponibles')),
+              Chip(label: Text('{0} lugares disponibles'.trp([t.cuposDisponibles]))),
             ],
           ),
           const SizedBox(height: 8),
-          const Row(
+          Row(
             children: [
               Text(
-                'Alumno',
+                'Alumno'.tr,
                 style: TextStyle(color: Colors.black45, fontSize: 12),
               ),
               Spacer(),
               Text(
-                'Asistencias',
+                'Asistencias'.tr,
                 style: TextStyle(color: Colors.black45, fontSize: 12),
               ),
             ],
           ),
           const SizedBox(height: 8),
           if (lista.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(top: 30),
-              child: Center(child: Text('No hay alumnos')),
+              child: Center(child: Text('No hay alumnos'.tr)),
             ),
           for (final a in lista)
             Padding(

@@ -13,6 +13,7 @@ import '../../../nucleo/utilidades/formateadores.dart';
 import '../../../datos/estado_app.dart';
 import '../../../datos/constantes_app.dart';
 import 'pantallas_seguimiento_admin.dart';
+import '../../../nucleo/utilidades/traducciones.dart';
 
 class PantallaReportes extends StatefulWidget {
   const PantallaReportes({super.key});
@@ -30,18 +31,18 @@ class _EstadoReportes extends State<PantallaReportes> {
     final m = ScaffoldMessenger.of(context);
     try {
       await Documentos.exportarReporte(formato, s);
-      s.registrarReporte('Inscripciones por Taller', formato);
+      s.registrarReporte('Inscripciones por Taller'.tr, formato);
       m.showSnackBar(
         avisoSnack(
-          content: Text('Reporte $formato generado'),
+          content: Text('Reporte {0} generado'.trp([formato])),
           tipo: TipoToast.exito,
         ),
       );
     } catch (e) {
-      debugPrint('Error al generar reporte $formato: $e');
+      debugPrint('Error al generar reporte {0}: {1}'.trp([formato, e]));
       m.showSnackBar(
         avisoSnack(
-          content: Text('No se pudo generar el reporte: $e'),
+          content: Text('No se pudo generar el reporte: {0}'.trp([e])),
           tipo: TipoToast.error,
         ),
       );
@@ -57,15 +58,15 @@ class _EstadoReportes extends State<PantallaReportes> {
       (m, t) => t.inscritos > m ? t.inscritos : m,
     );
     final alumnos = s.todosAlumnos;
-    final conSesiones = alumnos.where((a) => s.horasAlumno(a) > 0).length;
+    final conSesiones = alumnos.where((a) => s.sesionesAlumno(a) > 0).length;
     final pct = alumnos.isEmpty ? 0.0 : conSesiones / alumnos.length;
 
     return SafeArea(
       child: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          const Text(
-            'Reportes',
+          Text(
+            'Reportes'.tr,
             style: TextStyle(
               fontSize: 26,
               fontWeight: FontWeight.w800,
@@ -73,7 +74,7 @@ class _EstadoReportes extends State<PantallaReportes> {
             ),
           ),
           Text(
-            'Resumen del ciclo $periodoActual',
+            'Resumen del ciclo {0}'.trp([periodoActual]),
             style: TextStyle(color: Colors.black54, fontSize: 12),
           ),
           const SizedBox(height: 12),
@@ -81,11 +82,11 @@ class _EstadoReportes extends State<PantallaReportes> {
             scrollDirection: Axis.horizontal,
             child: Row(
               children: [
-                for (final (i, nombre) in const [
-                  'Resumen',
-                  'Alumnos',
-                  'Instructores',
-                  'Encuestas',
+                for (final (i, nombre) in [
+                  'Resumen'.tr,
+                  'Alumnos'.tr,
+                  'Instructores'.tr,
+                  'Encuestas'.tr,
                 ].indexed)
                   Padding(
                     padding: const EdgeInsets.only(right: 8),
@@ -111,7 +112,7 @@ class _EstadoReportes extends State<PantallaReportes> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      '${s.solicitudesPendientes} solicitud(es) de instructores pendientes',
+                      '{0} solicitud(es) de instructores pendientes'.trp([s.solicitudesPendientes]),
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                   ),
@@ -126,8 +127,8 @@ class _EstadoReportes extends State<PantallaReportes> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Inscripciones por taller',
+                  Text(
+                    'Inscripciones por taller'.tr,
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 14),
@@ -207,12 +208,12 @@ class _EstadoReportes extends State<PantallaReportes> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Alumnos con sesiones',
+                        Text(
+                          'Alumnos con sesiones'.tr,
                           style: TextStyle(fontWeight: FontWeight.bold),
                         ),
                         Text(
-                          '$conSesiones de ${alumnos.length} alumnos ya tienen sesiones registradas.',
+                          '{0} de {1} alumnos ya tienen sesiones registradas.'.trp([conSesiones, alumnos.length]),
                           style: const TextStyle(
                             color: Colors.black54,
                             fontSize: 12,
@@ -228,10 +229,10 @@ class _EstadoReportes extends State<PantallaReportes> {
             // botones de exportar: PDF, Word y Excel
             Row(
               children: [
-                for (final (f, ic) in const [
+                for (final (f, ic) in [
                   ('PDF', Icons.picture_as_pdf_rounded),
                   ('Word', Icons.description_rounded),
-                  ('Excel', Icons.table_chart_rounded),
+                  ('Excel'.tr, Icons.table_chart_rounded),
                 ]) ...[
                   Expanded(
                     child: OutlinedButton.icon(
@@ -250,8 +251,8 @@ class _EstadoReportes extends State<PantallaReportes> {
             ),
             if (s.reportes.isNotEmpty) ...[
               const SizedBox(height: 20),
-              const Text(
-                'Reportes generados',
+              Text(
+                'Reportes generados'.tr,
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
@@ -314,13 +315,10 @@ class PantallaPerfilAdmin extends StatelessWidget {
   Future<void> _borrarTodo(BuildContext context) async {
     final ok = await confirmarAccion(
       context,
-      titulo: '¿Borrar todos los datos?',
+      titulo: '¿Borrar todos los datos?'.tr,
       mensaje:
-          'Esto elimina de verdad TODO en la nube (Supabase): talleres, '
-          'instructores, alumnos, inscripciones, chats, avisos, encuestas y '
-          'reportes. Solo se conservan las cuentas de administrador y el '
-          'catálogo (categorías/especialidades). No se puede deshacer.',
-      textoConfirmar: 'Sí, borrar todo',
+          'Esto elimina de verdad TODO en la nube (Supabase): talleres, instructores, alumnos, inscripciones, chats, avisos, encuestas y reportes. Solo se conservan las cuentas de administrador y el catálogo (categorías/especialidades). No se puede deshacer.'.tr,
+      textoConfirmar: 'Sí, borrar todo'.tr,
       icono: Icons.delete_forever_rounded,
       peligro: true,
     );
@@ -333,7 +331,7 @@ class PantallaPerfilAdmin extends StatelessWidget {
     }
     msg.showSnackBar(
       avisoSnack(
-        content: const Text('Listo: ya quedó todo limpio.'),
+        content: Text('Listo: ya quedó todo limpio.'.tr),
         tipo: TipoToast.exito,
       ),
     );
@@ -356,8 +354,8 @@ class PantallaPerfilAdmin extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          const Text(
-            'Coordinación de Talleres y Clubes',
+          Text(
+            'Coordinación de Talleres y Clubes'.tr,
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 20,
@@ -383,57 +381,62 @@ class PantallaPerfilAdmin extends StatelessWidget {
                 tiles: [
                   _item(
                     Icons.mark_email_unread_rounded,
-                    'Solicitudes de instructores',
+                    'Solicitudes de instructores'.tr,
                     () => context.push('/admin/solicitudes'),
                   ),
                   _item(
                     Icons.forum_rounded,
-                    'Chats grupales',
+                    'Chats grupales'.tr,
                     () => context.push('/chats'),
                   ),
                   _item(
                     Icons.person,
-                    'Instructores',
+                    'Instructores'.tr,
                     () => context.push('/admin/instructores'),
                   ),
                   _item(
                     Icons.admin_panel_settings_rounded,
-                    'Administradores',
+                    'Administradores'.tr,
                     () => context.push('/admin/administradores'),
                   ),
                   _item(
                     Icons.calendar_today,
-                    'Periodo escolar',
+                    'Periodo escolar'.tr,
                     () => context.push('/admin/periodo'),
                   ),
                   _item(
                     Icons.notifications,
-                    'Avisos generales',
+                    'Avisos generales'.tr,
                     () => context.push('/admin/avisos'),
                   ),
                   _item(
                     Icons.school_outlined,
-                    'Especialidades',
+                    'Especialidades'.tr,
                     () => context.push('/admin/especialidades'),
                   ),
                   _item(
                     Icons.category_outlined,
-                    'Categorías de talleres',
+                    'Categorías de talleres'.tr,
                     () => context.push('/admin/categorias'),
                   ),
                   _item(
                     Icons.edit,
-                    'Editar perfil',
+                    'Editar perfil'.tr,
                     () => context.push('/perfil/editar'),
                   ),
                   _item(
+                    Icons.menu_book_rounded,
+                    'Manual de usuario'.tr,
+                    () => context.push('/admin/manual'),
+                  ),
+                  _item(
                     Icons.settings,
-                    'Configuración',
+                    'Configuración'.tr,
                     () => context.push('/perfil/configuracion'),
                   ),
                   _item(
                     Icons.delete_forever_rounded,
-                    'Borrar todos los datos (dejar limpia)',
+                    'Borrar todos los datos (dejar limpia)'.tr,
                     () => _borrarTodo(context),
                   ),
                 ],
@@ -442,8 +445,8 @@ class PantallaPerfilAdmin extends StatelessWidget {
           ),
           TextButton(
             onPressed: () => cerrarSesionConfirmando(context),
-            child: const Text(
-              'Cerrar sesión',
+            child: Text(
+              'Cerrar sesión'.tr,
               style: TextStyle(color: ColoresApp.danger),
             ),
           ),

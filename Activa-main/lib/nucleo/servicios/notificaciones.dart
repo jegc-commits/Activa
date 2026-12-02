@@ -10,6 +10,7 @@
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import '../utilidades/traducciones.dart';
 
 class Notificaciones {
   static final _plugin = FlutterLocalNotificationsPlugin();
@@ -50,11 +51,11 @@ class Notificaciones {
     if (kIsWeb) return;
     try {
       if (!_listo) await inicializar();
-      const detalles = NotificationDetails(
+      final detalles = NotificationDetails(
         android: AndroidNotificationDetails(
           'activa_avisos',
-          'Avisos de ACTIVA',
-          channelDescription: 'Avisos de talleres, clubes y actividades',
+          'Avisos de ACTIVA'.tr,
+          channelDescription: 'Avisos de talleres, clubes y actividades'.tr,
           importance: Importance.high,
           priority: Priority.high,
         ),

@@ -24,6 +24,7 @@ import '../../../nucleo/tema/tema_app.dart';
 import '../../../nucleo/utilidades/formateadores.dart';
 import '../../../nucleo/utilidades/reglas_contrasena.dart';
 import '../../../nucleo/utilidades/validadores.dart';
+import '../../../nucleo/utilidades/traducciones.dart';
 
 // ventanita que muestra la contraseña temporal para dársela al instructor
 Future<void> _mostrarContrasenaTemporal(
@@ -38,17 +39,17 @@ Future<void> _mostrarContrasenaTemporal(
     builder: (ctx) => AlertDialog(
       backgroundColor: Colors.white,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-      title: const Text(
-        'Contraseña temporal',
+      title: Text(
+        'Contraseña temporal'.tr,
         style: TextStyle(fontWeight: FontWeight.w800, color: ColoresApp.navy),
       ),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Entrégasela a $nombre. Entra con:'),
+          Text('Entrégasela a {0}. Entra con:'.trp([nombre])),
           const SizedBox(height: 10),
-          Text('Correo: $correo', style: const TextStyle(fontSize: 13)),
+          Text('Correo: {0}'.trp([correo]), style: const TextStyle(fontSize: 13)),
           const SizedBox(height: 6),
           Container(
             width: double.infinity,
@@ -67,9 +68,8 @@ Future<void> _mostrarContrasenaTemporal(
             ),
           ),
           const SizedBox(height: 10),
-          const Text(
-            'La app le pedirá cambiarla en su primer inicio de sesión. '
-            'Después de cerrar esta ventana ya no se podrá volver a ver.',
+          Text(
+            'La app le pedirá cambiarla en su primer inicio de sesión. Después de cerrar esta ventana ya no se podrá volver a ver.'.tr,
             style: TextStyle(fontSize: 12, color: ColoresApp.muted),
           ),
         ],
@@ -77,11 +77,11 @@ Future<void> _mostrarContrasenaTemporal(
       actions: [
         TextButton(
           onPressed: () => Clipboard.setData(ClipboardData(text: contrasena)),
-          child: const Text('Copiar'),
+          child: Text('Copiar'.tr),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(ctx),
-          child: const Text('Listo'),
+          child: Text('Listo'.tr),
         ),
       ],
     ),
@@ -100,11 +100,11 @@ class PantallaInstructoresAdmin extends StatelessWidget {
     final activar = !i.activo;
     final ok = await confirmarAccion(
       context,
-      titulo: activar ? '¿Activar instructor?' : '¿Desactivar instructor?',
+      titulo: activar ? '¿Activar instructor?'.tr : '¿Desactivar instructor?'.tr,
       mensaje: activar
-          ? '${i.nombreCompleto} podrá iniciar sesión otra vez.'
-          : '${i.nombreCompleto} ya no podrá iniciar sesión. Sus talleres se quedan como están.',
-      textoConfirmar: activar ? 'Activar' : 'Desactivar',
+          ? '{0} podrá iniciar sesión otra vez.'.trp([i.nombreCompleto])
+          : '{0} ya no podrá iniciar sesión. Sus talleres se quedan como están.'.trp([i.nombreCompleto]),
+      textoConfirmar: activar ? 'Activar'.tr : 'Desactivar'.tr,
       icono: activar ? Icons.check_circle_outline : Icons.block_rounded,
       peligro: !activar,
     );
@@ -115,8 +115,8 @@ class PantallaInstructoresAdmin extends StatelessWidget {
         content: Text(
           error ??
               (activar
-                  ? 'Cambios guardados. Instructor activado'
-                  : 'Cambios guardados. Instructor desactivado'),
+                  ? 'Cambios guardados. Instructor activado'.tr
+                  : 'Cambios guardados. Instructor desactivado'.tr),
         ),
       ),
     );
@@ -127,18 +127,17 @@ class PantallaInstructoresAdmin extends StatelessWidget {
     final msg = ScaffoldMessenger.of(context);
     final ok = await confirmarAccion(
       context,
-      titulo: '¿Eliminar instructor?',
+      titulo: '¿Eliminar instructor?'.tr,
       mensaje:
-          'Se borrará la cuenta de ${i.nombreCompleto}. Si tiene talleres '
-          'asignados, primero hay que reasignarlos.',
-      textoConfirmar: 'Eliminar',
+          'Se borrará la cuenta de {0}. Si tiene talleres asignados, primero hay que reasignarlos.'.trp([i.nombreCompleto]),
+      textoConfirmar: 'Eliminar'.tr,
       icono: Icons.delete_outline_rounded,
       peligro: true,
     );
     if (!ok) return;
     final error = await s.eliminarInstructor(i.id);
     msg.showSnackBar(
-      avisoSnack(content: Text(error ?? 'Instructor eliminado')),
+      avisoSnack(content: Text(error ?? 'Instructor eliminado'.tr)),
     );
   }
 
@@ -148,7 +147,7 @@ class PantallaInstructoresAdmin extends StatelessWidget {
     final lista = s.instructores;
     final activos = lista.where((i) => i.activo).length;
     return EstructuraSubpantalla(
-      title: 'Instructores',
+      title: 'Instructores'.tr,
       fallback: '/admin/perfil',
       child: Column(
         children: [
@@ -157,7 +156,7 @@ class PantallaInstructoresAdmin extends StatelessWidget {
               padding: const EdgeInsets.all(20),
               children: [
                 Text(
-                  '$activos activos · ${lista.length - activos} desactivados',
+                  '{0} activos · {1} desactivados'.trp([activos, lista.length - activos]),
                   style: const TextStyle(color: Colors.black54, fontSize: 12),
                 ),
                 const SizedBox(height: 10),
@@ -206,7 +205,7 @@ class PantallaInstructoresAdmin extends StatelessWidget {
                                     final ts = s.talleresDeInstructor(i.id);
                                     return Text(
                                       ts.isEmpty
-                                          ? 'Sin taller asignado'
+                                          ? 'Sin taller asignado'.tr
                                           : ts.map((t) => t.nombre).join(', '),
                                       style: const TextStyle(
                                         color: ColoresApp.muted,
@@ -220,13 +219,13 @@ class PantallaInstructoresAdmin extends StatelessWidget {
                                   spacing: 6,
                                   children: [
                                     if (!i.activo)
-                                      const _Etiqueta(
-                                        'Desactivado',
+                                      _Etiqueta(
+                                        'Desactivado'.tr,
                                         ColoresApp.danger,
                                       ),
                                     if (!s.tieneCuentaInstructor(i.id))
-                                      const _Etiqueta(
-                                        'Ejemplo · sin cuenta',
+                                      _Etiqueta(
+                                        'Ejemplo · sin cuenta'.tr,
                                         ColoresApp.muted,
                                       ),
                                   ],
@@ -247,17 +246,17 @@ class PantallaInstructoresAdmin extends StatelessWidget {
                               }
                             },
                             itemBuilder: (_) => [
-                              const PopupMenuItem(
+                              PopupMenuItem(
                                 value: 'editar',
-                                child: Text('Editar'),
+                                child: Text('Editar'.tr),
                               ),
                               PopupMenuItem(
                                 value: 'estado',
-                                child: Text(i.activo ? 'Desactivar' : 'Activar'),
+                                child: Text(i.activo ? 'Desactivar'.tr : 'Activar'.tr),
                               ),
-                              const PopupMenuItem(
+                              PopupMenuItem(
                                 value: 'eliminar',
-                                child: Text('Eliminar'),
+                                child: Text('Eliminar'.tr),
                               ),
                             ],
                           ),
@@ -273,7 +272,7 @@ class PantallaInstructoresAdmin extends StatelessWidget {
             child: FilledButton.icon(
               onPressed: () => context.push('/admin/instructores/nuevo'),
               icon: const Icon(Icons.add),
-              label: const Text('Agregar instructor'),
+              label: Text('Agregar instructor'.tr),
             ),
           ),
         ],
@@ -383,11 +382,11 @@ class _EstadoPantallaFormularioInstructor
 
     final ok = await confirmarAccion(
       context,
-      titulo: _editando ? '¿Guardar cambios?' : '¿Agregar instructor?',
+      titulo: _editando ? '¿Guardar cambios?'.tr : '¿Agregar instructor?'.tr,
       mensaje: _editando
-          ? 'Se actualizarán los datos de $n $p.'
-          : 'Se dará de alta a $n $p con una contraseña temporal.',
-      textoConfirmar: _editando ? 'Guardar' : 'Agregar',
+          ? 'Se actualizarán los datos de {0} {1}.'.trp([n, p])
+          : 'Se dará de alta a {0} {1} con una contraseña temporal.'.trp([n, p]),
+      textoConfirmar: _editando ? 'Guardar'.tr : 'Agregar'.tr,
       icono: _editando ? Icons.save_rounded : Icons.person_add_alt_1_rounded,
     );
     if (!ok || !mounted) return;
@@ -426,8 +425,8 @@ class _EstadoPantallaFormularioInstructor
         avisoSnack(
           content: Text(
             errorTaller == null
-                ? 'Instructor agregado'
-                : 'Instructor agregado. $errorTaller',
+                ? 'Instructor agregado'.tr
+                : 'Instructor agregado. {0}'.trp([errorTaller]),
           ),
         ),
       );
@@ -455,7 +454,7 @@ class _EstadoPantallaFormularioInstructor
       return;
     }
     router.pop();
-    msg.showSnackBar(avisoSnack(content: const Text('Cambios guardados')));
+    msg.showSnackBar(avisoSnack(content: Text('Cambios guardados'.tr)));
   }
 
   Future<void> _restablecer() async {
@@ -463,10 +462,10 @@ class _EstadoPantallaFormularioInstructor
     final i = _edit!;
     final ok = await confirmarAccion(
       context,
-      titulo: '¿Restablecer contraseña?',
+      titulo: '¿Restablecer contraseña?'.tr,
       mensaje:
-          'Se creará una contraseña temporal nueva. La actual dejará de servir y ${i.nombre} tendrá que cambiarla al entrar.',
-      textoConfirmar: 'Restablecer',
+          'Se creará una contraseña temporal nueva. La actual dejará de servir y {0} tendrá que cambiarla al entrar.'.trp([i.nombre]),
+      textoConfirmar: 'Restablecer'.tr,
       icono: Icons.lock_reset_rounded,
       peligro: true,
     );
@@ -493,10 +492,10 @@ class _EstadoPantallaFormularioInstructor
 
     // si abrieron una ruta con un id que ya no existe
     if (_editando && edit == null) {
-      return const EstructuraSubpantalla(
-        title: 'Editar instructor',
+      return EstructuraSubpantalla(
+        title: 'Editar instructor'.tr,
         fallback: '/admin/instructores',
-        child: Center(child: Text('No se encontró al instructor')),
+        child: Center(child: Text('No se encontró al instructor'.tr)),
       );
     }
 
@@ -509,7 +508,7 @@ class _EstadoPantallaFormularioInstructor
         .toList();
 
     return EstructuraSubpantalla(
-      title: _editando ? 'Editar instructor' : 'Agregar instructor',
+      title: _editando ? 'Editar instructor'.tr : 'Agregar instructor'.tr,
       fallback: '/admin/instructores',
       child: Form(
         key: _form,
@@ -524,9 +523,8 @@ class _EstadoPantallaFormularioInstructor
                   color: ColoresApp.mist,
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: const Text(
-                  'Este instructor es de ejemplo: no tiene cuenta para iniciar '
-                  'sesión y sus cambios no se conservan al cerrar la app.',
+                child: Text(
+                  'Este instructor es de ejemplo: no tiene cuenta para iniciar sesión y sus cambios no se conservan al cerrar la app.'.tr,
                   style: TextStyle(fontSize: 12, color: ColoresApp.muted),
                 ),
               ),
@@ -537,9 +535,9 @@ class _EstadoPantallaFormularioInstructor
               textInputAction: TextInputAction.next,
               inputFormatters: formatoNombre(),
               decoration: const InputDecoration(prefixIcon: Icon(Icons.person)),
-              validator: (v) => validarNombre(v, campo: 'El nombre'),
+              validator: (v) => validarNombre(v, campo: 'El nombre'.tr),
             ),
-            _label('Apellido paterno'),
+            _label('Apellido paterno'.tr),
             TextFormField(
               controller: _pat,
               textCapitalization: TextCapitalization.words,
@@ -548,9 +546,9 @@ class _EstadoPantallaFormularioInstructor
               decoration: const InputDecoration(
                 prefixIcon: Icon(Icons.person_outline),
               ),
-              validator: (v) => validarNombre(v, campo: 'El apellido'),
+              validator: (v) => validarNombre(v, campo: 'El apellido'.tr),
             ),
-            _label('Apellido materno (opcional)'),
+            _label('Apellido materno (opcional)'.tr),
             TextFormField(
               controller: _mat,
               textCapitalization: TextCapitalization.words,
@@ -560,17 +558,17 @@ class _EstadoPantallaFormularioInstructor
                 prefixIcon: Icon(Icons.person_outline),
               ),
               validator: (v) =>
-                  validarNombre(v, campo: 'El apellido', obligatorio: false),
+                  validarNombre(v, campo: 'El apellido'.tr, obligatorio: false),
             ),
-            _label('Correo institucional'),
+            _label('Correo institucional'.tr),
             TextFormField(
               controller: _correo,
               keyboardType: TextInputType.emailAddress,
               textInputAction: TextInputAction.next,
               autocorrect: false,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 prefixIcon: Icon(Icons.email),
-                helperText: 'Con este correo inicia sesión',
+                helperText: 'Con este correo inicia sesión'.tr,
               ),
               validator: (v) {
                 final e = validarCorreoInstitucional(v);
@@ -579,22 +577,22 @@ class _EstadoPantallaFormularioInstructor
                 final repetido = s.instructores.any(
                   (i) => i.id != edit?.id && i.correo == c,
                 );
-                return repetido ? 'Ese correo ya está registrado' : null;
+                return repetido ? 'Ese correo ya está registrado'.tr : null;
               },
             ),
             // ---- contraseña temporal (solo al crear) ----
             if (!_editando) ...[
-              _label('Contraseña temporal'),
+              _label('Contraseña temporal'.tr),
               TextFormField(
                 controller: _pass,
                 autocorrect: false,
                 decoration: InputDecoration(
                   prefixIcon: const Icon(Icons.key_rounded),
                   helperText:
-                      'Se la das al instructor; la cambia en su primer inicio de sesión',
+                      'Se la das al instructor; la cambia en su primer inicio de sesión'.tr,
                   helperMaxLines: 2,
                   suffixIcon: IconButton(
-                    tooltip: 'Generar otra',
+                    tooltip: 'Generar otra'.tr,
                     icon: const Icon(Icons.refresh_rounded),
                     onPressed: () => setState(
                       () => _pass.text = AlmacenCuentas.generarTemporal(),
@@ -603,7 +601,7 @@ class _EstadoPantallaFormularioInstructor
                 ),
                 validator: (v) => ReglasContrasena(v ?? '').valid
                     ? null
-                    : 'Mínimo 8 caracteres, una mayúscula y un número',
+                    : 'Mínimo 8 caracteres, una mayúscula y un número'.tr,
               ),
             ],
 
@@ -614,19 +612,19 @@ class _EstadoPantallaFormularioInstructor
                 contentPadding: EdgeInsets.zero,
                 value: _activo,
                 onChanged: (v) => setState(() => _activo = v),
-                title: const Text(
-                  'Instructor activo',
+                title: Text(
+                  'Instructor activo'.tr,
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
-                subtitle: const Text(
-                  'Si lo desactivas ya no podrá iniciar sesión',
+                subtitle: Text(
+                  'Si lo desactivas ya no podrá iniciar sesión'.tr,
                   style: TextStyle(fontSize: 12),
                 ),
               ),
-              _label('Talleres asignados'),
+              _label('Talleres asignados'.tr),
               if (asignados.isEmpty)
-                const Text(
-                  'Todavía no tiene taller',
+                Text(
+                  'Todavía no tiene taller'.tr,
                   style: TextStyle(color: ColoresApp.muted, fontSize: 12),
                 )
               else
@@ -640,7 +638,7 @@ class _EstadoPantallaFormularioInstructor
             ],
 
             // ---- asignar taller ----
-            _label(_editando ? 'Asignar otro taller' : 'Asignar taller (opcional)'),
+            _label(_editando ? 'Asignar otro taller'.tr : 'Asignar taller (opcional)'.tr),
             DropdownButtonFormField<int?>(
               initialValue: _tallerId,
               isExpanded: true,
@@ -648,26 +646,25 @@ class _EstadoPantallaFormularioInstructor
                 prefixIcon: Icon(Icons.event_available),
               ),
               items: [
-                const DropdownMenuItem<int?>(
+                DropdownMenuItem<int?>(
                   value: null,
-                  child: Text('Ninguno por ahora'),
+                  child: Text('Ninguno por ahora'.tr),
                 ),
                 for (final t in disponibles)
                   DropdownMenuItem<int?>(
                     value: t.id,
                     child: Text(
-                      '${t.nombre} · hoy: ${t.instructor.nombreCompleto}',
+                      '{0} · hoy: {1}'.trp([t.nombre, t.instructor.nombreCompleto]),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
               ],
               onChanged: (v) => setState(() => _tallerId = v),
             ),
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(top: 6),
               child: Text(
-                'Un taller tiene un solo instructor: si ya tenía otro, pasa a este. '
-                'Se revisa que no choque con sus horarios.',
+                'Un taller tiene un solo instructor: si ya tenía otro, pasa a este. Se revisa que no choque con sus horarios.'.tr,
                 style: TextStyle(color: ColoresApp.muted, fontSize: 11),
               ),
             ),
@@ -676,7 +673,7 @@ class _EstadoPantallaFormularioInstructor
             FilledButton(
               onPressed: _guardando ? null : _guardar,
               child: Text(
-                _editando ? 'Guardar cambios' : 'Guardar instructor',
+                _editando ? 'Guardar cambios'.tr : 'Guardar instructor'.tr,
               ),
             ),
             if (_editando && tieneCuenta) ...[
@@ -684,7 +681,7 @@ class _EstadoPantallaFormularioInstructor
               OutlinedButton.icon(
                 onPressed: _restablecer,
                 icon: const Icon(Icons.lock_reset_rounded),
-                label: const Text('Restablecer contraseña'),
+                label: Text('Restablecer contraseña'.tr),
               ),
             ],
             const SizedBox(height: 12),

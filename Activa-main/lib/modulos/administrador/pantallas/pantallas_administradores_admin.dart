@@ -12,6 +12,7 @@ import '../../../nucleo/tema/tema_app.dart';
 import '../../../nucleo/utilidades/formateadores.dart';
 import '../../../nucleo/utilidades/reglas_contrasena.dart';
 import '../../../nucleo/utilidades/validadores.dart';
+import '../../../nucleo/utilidades/traducciones.dart';
 
 // ===================================================================
 // LISTA DE ADMINISTRADORES
@@ -49,8 +50,8 @@ class _EstadoPantallaAdministradores extends State<PantallaAdministradores> {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(28),
           ),
-          title: const Text(
-            'Confirmar con contraseña',
+          title: Text(
+            'Confirmar con contraseña'.tr,
             style: TextStyle(
               fontWeight: FontWeight.w800,
               color: ColoresApp.navy,
@@ -60,14 +61,14 @@ class _EstadoPantallaAdministradores extends State<PantallaAdministradores> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Escribe la contraseña de ${c.nombreCompleto}.'),
+              Text('Escribe la contraseña de {0}.'.trp([c.nombreCompleto])),
               const SizedBox(height: 12),
               TextField(
                 controller: ctrl,
                 obscureText: !ver,
                 autofocus: true,
                 decoration: InputDecoration(
-                  hintText: 'Contraseña',
+                  hintText: 'Contraseña'.tr,
                   errorText: error,
                   suffixIcon: IconButton(
                     icon: Icon(ver ? Icons.visibility_off : Icons.visibility),
@@ -80,7 +81,7 @@ class _EstadoPantallaAdministradores extends State<PantallaAdministradores> {
           actions: [
             TextButton(
               onPressed: validando ? null : () => Navigator.of(ctx).pop(false),
-              child: const Text('Cancelar'),
+              child: Text('Cancelar'.tr),
             ),
             FilledButton(
               onPressed: validando
@@ -97,11 +98,11 @@ class _EstadoPantallaAdministradores extends State<PantallaAdministradores> {
                       } else {
                         set(() {
                           validando = false;
-                          error = 'Contraseña incorrecta';
+                          error = 'Contraseña incorrecta'.tr;
                         });
                       }
                     },
-              child: const Text('Confirmar'),
+              child: Text('Confirmar'.tr),
             ),
           ],
         ),
@@ -123,12 +124,12 @@ class _EstadoPantallaAdministradores extends State<PantallaAdministradores> {
     final ok = await confirmarAccion(
       context,
       titulo: activar
-          ? '¿Activar administrador?'
-          : '¿Desactivar administrador?',
+          ? '¿Activar administrador?'.tr
+          : '¿Desactivar administrador?'.tr,
       mensaje: activar
-          ? '${c.nombreCompleto} podrá volver a entrar al panel.'
-          : '${c.nombreCompleto} ya no podrá entrar al panel.',
-      textoConfirmar: activar ? 'Activar' : 'Desactivar',
+          ? '{0} podrá volver a entrar al panel.'.trp([c.nombreCompleto])
+          : '{0} ya no podrá entrar al panel.'.trp([c.nombreCompleto]),
+      textoConfirmar: activar ? 'Activar'.tr : 'Desactivar'.tr,
       icono: activar ? Icons.check_circle_outline : Icons.block_rounded,
       peligro: !activar,
     );
@@ -141,8 +142,8 @@ class _EstadoPantallaAdministradores extends State<PantallaAdministradores> {
         content: Text(
           error ??
               (activar
-                  ? 'Administrador activado'
-                  : 'Administrador desactivado'),
+                  ? 'Administrador activado'.tr
+                  : 'Administrador desactivado'.tr),
         ),
         tipo: error == null ? TipoToast.exito : TipoToast.error,
       ),
@@ -153,10 +154,10 @@ class _EstadoPantallaAdministradores extends State<PantallaAdministradores> {
     final s = context.read<EstadoApp>();
     final ok = await confirmarAccion(
       context,
-      titulo: '¿Restablecer contraseña?',
+      titulo: '¿Restablecer contraseña?'.tr,
       mensaje:
-          'Se creará una contraseña temporal nueva para ${c.nombreCompleto}.',
-      textoConfirmar: 'Restablecer',
+          'Se creará una contraseña temporal nueva para {0}.'.trp([c.nombreCompleto]),
+      textoConfirmar: 'Restablecer'.tr,
       icono: Icons.lock_reset_rounded,
       peligro: true,
     );
@@ -185,11 +186,10 @@ class _EstadoPantallaAdministradores extends State<PantallaAdministradores> {
     final msg = ScaffoldMessenger.of(context);
     final ok = await confirmarAccion(
       context,
-      titulo: '¿Eliminar administrador?',
+      titulo: '¿Eliminar administrador?'.tr,
       mensaje:
-          'Se borrará la cuenta de ${c.nombreCompleto}. Esta acción no se '
-          'puede deshacer.',
-      textoConfirmar: 'Eliminar',
+          'Se borrará la cuenta de {0}. Esta acción no se puede deshacer.'.trp([c.nombreCompleto]),
+      textoConfirmar: 'Eliminar'.tr,
       icono: Icons.delete_outline_rounded,
       peligro: true,
     );
@@ -199,7 +199,7 @@ class _EstadoPantallaAdministradores extends State<PantallaAdministradores> {
     if (!mounted) return;
     msg.showSnackBar(
       avisoSnack(
-        content: Text(error ?? 'Administrador eliminado'),
+        content: Text(error ?? 'Administrador eliminado'.tr),
         tipo: error == null ? TipoToast.exito : TipoToast.error,
       ),
     );
@@ -219,13 +219,13 @@ class _EstadoPantallaAdministradores extends State<PantallaAdministradores> {
 
     // FIX: Material como ancestro para TextField / ListTile / InkWell.
     return EstructuraSubpantalla(
-      title: 'Administradores',
+      title: 'Administradores'.tr,
       fallback: '/admin',
       child: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          const Text(
-            'Administradores',
+          Text(
+            'Administradores'.tr,
             style: TextStyle(
               fontSize: 26,
               fontWeight: FontWeight.w800,
@@ -233,26 +233,26 @@ class _EstadoPantallaAdministradores extends State<PantallaAdministradores> {
             ),
           ),
           Text(
-            '${s.administradores.length} '
-            '${s.administradores.length == 1 ? 'administrador' : 'administradores'} '
-            'con acceso al panel',
+            s.administradores.length == 1
+                ? '1 administrador con acceso al panel'.tr
+                : '{0} administradores con acceso al panel'.trp([s.administradores.length]),
             style: const TextStyle(color: Colors.black54, fontSize: 12),
           ),
           const SizedBox(height: 12),
           TextField(
             controller: _search,
             onChanged: (_) => setState(() {}),
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               prefixIcon: Icon(Icons.search),
-              hintText: 'Buscar por nombre, correo o usuario',
+              hintText: 'Buscar por nombre, correo o usuario'.tr,
             ),
           ),
           const SizedBox(height: 12),
           if (lista.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(top: 30),
               child: Center(
-                child: Text('No hay administradores con ese filtro'),
+                child: Text('No hay administradores con ese filtro'.tr),
               ),
             ),
           for (final c in lista)
@@ -294,7 +294,7 @@ class _EstadoPantallaAdministradores extends State<PantallaAdministradores> {
                               ),
                               if (c.id == yo) ...[
                                 const SizedBox(width: 6),
-                                _chip('Tú', ColoresApp.primary),
+                                _chip('Tú'.tr, ColoresApp.primary),
                               ],
                             ],
                           ),
@@ -313,12 +313,12 @@ class _EstadoPantallaAdministradores extends State<PantallaAdministradores> {
                             runSpacing: 4,
                             children: [
                               _chip(
-                                c.activo ? 'Activo' : 'Desactivado',
+                                c.activo ? 'Activo'.tr : 'Desactivado'.tr,
                                 c.activo ? ColoresApp.teal : ColoresApp.danger,
                               ),
                               if (c.debeCambiarContrasena)
                                 _chip(
-                                  'Contraseña temporal',
+                                  'Contraseña temporal'.tr,
                                   ColoresApp.warning,
                                 ),
                             ],
@@ -344,21 +344,21 @@ class _EstadoPantallaAdministradores extends State<PantallaAdministradores> {
                         }
                       },
                       itemBuilder: (_) => [
-                        const PopupMenuItem(
+                        PopupMenuItem(
                           value: 'editar',
-                          child: Text('Editar'),
+                          child: Text('Editar'.tr),
                         ),
                         PopupMenuItem(
                           value: 'estado',
-                          child: Text(c.activo ? 'Desactivar' : 'Activar'),
+                          child: Text(c.activo ? 'Desactivar'.tr : 'Activar'.tr),
                         ),
-                        const PopupMenuItem(
+                        PopupMenuItem(
                           value: 'contrasena',
-                          child: Text('Restablecer contraseña'),
+                          child: Text('Restablecer contraseña'.tr),
                         ),
-                        const PopupMenuItem(
+                        PopupMenuItem(
                           value: 'eliminar',
-                          child: Text('Eliminar'),
+                          child: Text('Eliminar'.tr),
                         ),
                       ],
                     ),
@@ -370,7 +370,7 @@ class _EstadoPantallaAdministradores extends State<PantallaAdministradores> {
           FilledButton.icon(
             onPressed: () => context.push('/admin/administradores/nuevo'),
             icon: const Icon(Icons.admin_panel_settings_rounded),
-            label: const Text('Agregar administrador'),
+            label: Text('Agregar administrador'.tr),
           ),
         ],
       ),
@@ -468,11 +468,11 @@ class _EstadoPantallaFormularioAdministrador
 
     final ok = await confirmarAccion(
       context,
-      titulo: _editando ? '¿Guardar cambios?' : '¿Agregar administrador?',
+      titulo: _editando ? '¿Guardar cambios?'.tr : '¿Agregar administrador?'.tr,
       mensaje: _editando
-          ? 'Se actualizarán los datos de $n $p.'
-          : 'Se dará acceso al panel a $n $p con una contraseña temporal.',
-      textoConfirmar: _editando ? 'Guardar' : 'Agregar',
+          ? 'Se actualizarán los datos de {0} {1}.'.trp([n, p])
+          : 'Se dará acceso al panel a {0} {1} con una contraseña temporal.'.trp([n, p]),
+      textoConfirmar: _editando ? 'Guardar'.tr : 'Agregar'.tr,
       icono: _editando
           ? Icons.save_rounded
           : Icons.admin_panel_settings_rounded,
@@ -492,7 +492,7 @@ class _EstadoPantallaFormularioAdministrador
       if (!mounted) return;
       setState(() => _guardando = false);
       if (r.error != null || r.cuenta == null) {
-        _snack(r.error ?? 'Error: no se pudo crear el administrador');
+        _snack(r.error ?? 'Error: no se pudo crear el administrador'.tr);
         return;
       }
       await _mostrarCredenciales(
@@ -506,7 +506,7 @@ class _EstadoPantallaFormularioAdministrador
       router.pop();
       msg.showSnackBar(
         avisoSnack(
-          content: const Text('Administrador agregado'),
+          content: Text('Administrador agregado'.tr),
           tipo: TipoToast.exito,
         ),
       );
@@ -530,7 +530,7 @@ class _EstadoPantallaFormularioAdministrador
     router.pop();
     msg.showSnackBar(
       avisoSnack(
-        content: const Text('Cambios guardados'),
+        content: Text('Cambios guardados'.tr),
         tipo: TipoToast.exito,
       ),
     );
@@ -539,17 +539,17 @@ class _EstadoPantallaFormularioAdministrador
   @override
   Widget build(BuildContext context) {
     if (_editando && _edit == null) {
-      return const EstructuraSubpantalla(
-        title: 'Editar administrador',
+      return EstructuraSubpantalla(
+        title: 'Editar administrador'.tr,
         fallback: '/admin/administradores',
-        child: Center(child: Text('No se encontró al administrador')),
+        child: Center(child: Text('No se encontró al administrador'.tr)),
       );
     }
 
     final reglas = ReglasContrasena(_pass.text);
 
     return EstructuraSubpantalla(
-      title: _editando ? 'Editar administrador' : 'Agregar administrador',
+      title: _editando ? 'Editar administrador'.tr : 'Agregar administrador'.tr,
       fallback: '/admin/administradores',
       child: Form(
         key: _form,
@@ -563,14 +563,13 @@ class _EstadoPantallaFormularioAdministrador
                 color: ColoresApp.mist,
                 borderRadius: BorderRadius.circular(16),
               ),
-              child: const Row(
+              child: Row(
                 children: [
                   Icon(Icons.shield_outlined, color: ColoresApp.primary),
                   SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Los administradores pueden crear, editar y eliminar '
-                      'talleres, alumnos, instructores y catálogos.',
+                      'Los administradores pueden crear, editar y eliminar talleres, alumnos, instructores y catálogos.'.tr,
                       style: TextStyle(fontSize: 12, color: ColoresApp.muted),
                     ),
                   ),
@@ -582,27 +581,27 @@ class _EstadoPantallaFormularioAdministrador
               controller: _nombre,
               textCapitalization: TextCapitalization.words,
               inputFormatters: formatoNombre(),
-              decoration: const InputDecoration(hintText: 'Ej. María Fernanda'),
-              validator: (v) => validarNombre(v, campo: 'El nombre'),
+              decoration: InputDecoration(hintText: 'Ej. María Fernanda'.tr),
+              validator: (v) => validarNombre(v, campo: 'El nombre'.tr),
             ),
-            _label('Apellido paterno'),
+            _label('Apellido paterno'.tr),
             TextFormField(
               controller: _pat,
               textCapitalization: TextCapitalization.words,
               inputFormatters: formatoNombre(),
-              decoration: const InputDecoration(hintText: 'Ej. García'),
-              validator: (v) => validarNombre(v, campo: 'El apellido'),
+              decoration: InputDecoration(hintText: 'Ej. García'.tr),
+              validator: (v) => validarNombre(v, campo: 'El apellido'.tr),
             ),
-            _label('Apellido materno (opcional)'),
+            _label('Apellido materno (opcional)'.tr),
             TextFormField(
               controller: _mat,
               textCapitalization: TextCapitalization.words,
               inputFormatters: formatoNombre(),
-              decoration: const InputDecoration(hintText: 'Ej. López'),
+              decoration: InputDecoration(hintText: 'Ej. López'.tr),
               validator: (v) =>
-                  validarNombre(v, campo: 'El apellido', obligatorio: false),
+                  validarNombre(v, campo: 'El apellido'.tr, obligatorio: false),
             ),
-            _label('Correo electrónico'),
+            _label('Correo electrónico'.tr),
             TextFormField(
               controller: _correo,
               keyboardType: TextInputType.emailAddress,
@@ -610,32 +609,32 @@ class _EstadoPantallaFormularioAdministrador
               decoration: const InputDecoration(hintText: 'nombre@correo.com'),
               validator: validarCorreoInstitucional,
             ),
-            _label('Teléfono (opcional)'),
+            _label('Teléfono (opcional)'.tr),
             TextFormField(
               controller: _telefono,
               keyboardType: TextInputType.phone,
-              decoration: const InputDecoration(hintText: '10 dígitos'),
+              decoration: InputDecoration(hintText: '10 dígitos'.tr),
             ),
             if (!_editando) ...[
-              _label('Contraseña inicial'),
+              _label('Contraseña inicial'.tr),
               TextFormField(
                 controller: _pass,
                 obscureText: !_verPass,
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
-                  hintText: 'Mínimo 8 caracteres',
+                  hintText: 'Mínimo 8 caracteres'.tr,
                   suffixIcon: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       IconButton(
-                        tooltip: _verPass ? 'Ocultar' : 'Mostrar',
+                        tooltip: _verPass ? 'Ocultar'.tr : 'Mostrar'.tr,
                         icon: Icon(
                           _verPass ? Icons.visibility_off : Icons.visibility,
                         ),
                         onPressed: () => setState(() => _verPass = !_verPass),
                       ),
                       IconButton(
-                        tooltip: 'Generar otra',
+                        tooltip: 'Generar otra'.tr,
                         icon: const Icon(Icons.autorenew_rounded),
                         onPressed: () => setState(() {
                           _pass.text = AlmacenCuentas.generarTemporal();
@@ -647,7 +646,7 @@ class _EstadoPantallaFormularioAdministrador
                 ),
                 validator: (v) => ReglasContrasena(v ?? '').valid
                     ? null
-                    : 'Usa 8+ caracteres, una mayúscula y un número',
+                    : 'Usa 8+ caracteres, una mayúscula y un número'.tr,
               ),
               const SizedBox(height: 8),
               Row(
@@ -678,8 +677,8 @@ class _EstadoPantallaFormularioAdministrador
                 ],
               ),
               const SizedBox(height: 8),
-              const Text(
-                'Al entrar por primera vez se le pedirá cambiarla.',
+              Text(
+                'Al entrar por primera vez se le pedirá cambiarla.'.tr,
                 style: TextStyle(fontSize: 11, color: ColoresApp.muted),
               ),
             ],
@@ -696,13 +695,13 @@ class _EstadoPantallaFormularioAdministrador
               label: Text(
                 _guardando
                     ? 'Guardando...'
-                    : (_editando ? 'Guardar cambios' : 'Agregar administrador'),
+                    : (_editando ? 'Guardar cambios'.tr : 'Agregar administrador'.tr),
               ),
             ),
             const SizedBox(height: 10),
             OutlinedButton(
               onPressed: _guardando ? null : () => context.pop(),
-              child: const Text('Cancelar'),
+              child: Text('Cancelar'.tr),
             ),
           ],
         ),
@@ -725,8 +724,8 @@ Future<void> _mostrarCredenciales(
     builder: (ctx) => AlertDialog(
       backgroundColor: Colors.white,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-      title: const Text(
-        'Datos de acceso',
+      title: Text(
+        'Datos de acceso'.tr,
         style: TextStyle(fontWeight: FontWeight.w800, color: ColoresApp.navy),
       ),
       content: Column(
@@ -734,18 +733,17 @@ Future<void> _mostrarCredenciales(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Entrégaselos a $nombre. Puede entrar con el usuario o el correo:',
+            'Entrégaselos a {0}. Puede entrar con el usuario o el correo:'.trp([nombre]),
           ),
           const SizedBox(height: 12),
-          _dato('Usuario', usuario),
+          _dato('Usuario'.tr, usuario),
           const SizedBox(height: 8),
-          _dato('Correo', correo),
+          _dato('Correo'.tr, correo),
           const SizedBox(height: 8),
-          _dato('Contraseña temporal', contrasena, destacado: true),
+          _dato('Contraseña temporal'.tr, contrasena, destacado: true),
           const SizedBox(height: 12),
-          const Text(
-            'Al iniciar sesión por primera vez se le pedirá crear una '
-            'contraseña nueva.',
+          Text(
+            'Al iniciar sesión por primera vez se le pedirá crear una contraseña nueva.'.tr,
             style: TextStyle(fontSize: 11, color: ColoresApp.muted),
           ),
         ],
@@ -753,7 +751,7 @@ Future<void> _mostrarCredenciales(
       actions: [
         FilledButton(
           onPressed: () => Navigator.of(ctx).pop(),
-          child: const Text('Entendido'),
+          child: Text('Entendido'.tr),
         ),
       ],
     ),

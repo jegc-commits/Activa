@@ -8,6 +8,7 @@ import '../../../nucleo/componentes/tarjeta_app.dart';
 import '../../../nucleo/servicios/documentos.dart';
 import '../../../nucleo/tema/tema_app.dart';
 import '../../../nucleo/utilidades/formateadores.dart';
+import '../../../nucleo/utilidades/traducciones.dart';
 
 class PantallaInscripcionExitosa extends StatelessWidget {
   const PantallaInscripcionExitosa({super.key, required this.folio});
@@ -21,7 +22,7 @@ class PantallaInscripcionExitosa extends StatelessWidget {
         body: Center(
           child: TextButton(
             onPressed: () => context.go('/alumno'),
-            child: const Text('Comprobante no encontrado. Volver'),
+            child: Text('Comprobante no encontrado. Volver'.tr),
           ),
         ),
       );
@@ -43,7 +44,7 @@ class PantallaInscripcionExitosa extends StatelessWidget {
             onPressed: () => context.go('/alumno/actividades'),
           ),
         ),
-        title: const Text('Comprobante'),
+        title: Text('Comprobante'.tr),
       ),
       body: SafeArea(
         child: ListView(
@@ -62,8 +63,8 @@ class PantallaInscripcionExitosa extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-            const Text(
-              '¡Inscripción exitosa!',
+            Text(
+              '¡Inscripción exitosa!'.tr,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 24,
@@ -72,7 +73,7 @@ class PantallaInscripcionExitosa extends StatelessWidget {
               ),
             ),
             Text(
-              'Ya formas parte de ${t.nombre}',
+              'Ya formas parte de {0}'.trp([t.nombre]),
               textAlign: TextAlign.center,
               style: const TextStyle(color: Colors.black54),
             ),
@@ -80,14 +81,14 @@ class PantallaInscripcionExitosa extends StatelessWidget {
             TarjetaApp(
               child: Column(
                 children: [
-                  _Fila('Nombre', ins.alumno.nombreCompleto),
-                  _Fila('Matrícula', ins.alumno.numeroControl),
+                  _Fila('Nombre'.tr, ins.alumno.nombreCompleto),
+                  _Fila('Matrícula'.tr, ins.alumno.numeroControl),
                   _Fila('talleres', t.nombre),
-                  _Fila('Horario', t.horarioTexto.replaceAll(' | ', ' · ')),
-                  _Fila('Lugar', t.lugar),
-                  _Fila('Instructor', t.instructor.nombreCompleto),
+                  _Fila('Horario'.tr, t.horarioTexto.replaceAll(' | ', ' · ')),
+                  _Fila('Lugar'.tr, t.lugar),
+                  _Fila('Instructor'.tr, t.instructor.nombreCompleto),
                   _Fila(
-                    'Fecha de inscripción',
+                    'Fecha de inscripción'.tr,
                     fechaLarga(ins.fechaInscripcion),
                   ),
                   const Divider(height: 28),
@@ -103,8 +104,8 @@ class PantallaInscripcionExitosa extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
-                              'Folio de inscripción',
+                            Text(
+                              'Folio de inscripción'.tr,
                               style: TextStyle(
                                 color: Colors.black45,
                                 fontSize: 11,
@@ -117,8 +118,8 @@ class PantallaInscripcionExitosa extends StatelessWidget {
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
-                            const Text(
-                              'Presenta este código con tu instructor.',
+                            Text(
+                              'Presenta este código con tu instructor.'.tr,
                               style: TextStyle(
                                 color: Colors.black54,
                                 fontSize: 11,
@@ -139,12 +140,12 @@ class PantallaInscripcionExitosa extends StatelessWidget {
                 color: ColoresApp.teal.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(14),
               ),
-              child: const Row(
+              child: Row(
                 children: [
                   Icon(Icons.star, color: ColoresApp.teal),
                   SizedBox(width: 10),
                   Text(
-                    'Cada paso cuenta. ¡Sigue sumando experiencias!',
+                    'Cada paso cuenta. ¡Sigue sumando experiencias!'.tr,
                     style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
                   ),
                 ],
@@ -153,7 +154,7 @@ class PantallaInscripcionExitosa extends StatelessWidget {
             const SizedBox(height: 20),
             FilledButton(
               onPressed: () => context.go('/alumno/actividades'),
-              child: const Text('Ver mis Talleres'),
+              child: Text('Ver mis Talleres'.tr),
             ),
             const SizedBox(height: 10),
             OutlinedButton.icon(
@@ -163,11 +164,11 @@ class PantallaInscripcionExitosa extends StatelessWidget {
               ),
               onPressed: () => descargarPdfConfirmando(
                 context,
-                nombreDoc: 'Comprobante ${ins.folio}',
+                nombreDoc: 'Comprobante {0}'.trp([ins.folio]),
                 generar: () => Documentos.comprobanteInscripcion(ins),
               ),
               icon: const Icon(Icons.download),
-              label: const Text('Descargar comprobante'),
+              label: Text('Descargar comprobante'.tr),
             ),
           ],
         ),

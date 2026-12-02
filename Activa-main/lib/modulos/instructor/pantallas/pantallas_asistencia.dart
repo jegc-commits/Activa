@@ -12,6 +12,7 @@ import '../../../modelos/taller.dart';
 import '../../../nucleo/componentes/avisos.dart';
 
 import '../../../nucleo/componentes/dialogo_confirmar.dart';
+import '../../../nucleo/utilidades/traducciones.dart';
 
 class PantallaAsistenciaPestana extends StatelessWidget {
   const PantallaAsistenciaPestana({super.key});
@@ -39,8 +40,8 @@ class PantallaAsistenciaPestana extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          const Text(
-            'Asistencia',
+          Text(
+            'Asistencia'.tr,
             style: TextStyle(
               fontSize: 26,
               fontWeight: FontWeight.w800,
@@ -69,14 +70,14 @@ class PantallaAsistenciaPestana extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Sesión: ${fechaConDia(f)} · ${t.horarioDe(f).horaInicio}',
+                          'Sesión: {0} · {1}'.trp([fechaConDia(f), t.horarioDe(f).horaInicio]),
                           style: const TextStyle(
                             color: Colors.black54,
                             fontSize: 12,
                           ),
                         ),
                         Text(
-                          'Lista tomada: $marcados de $total alumnos',
+                          'Lista tomada: {0} de {1} alumnos'.trp([marcados, total]),
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
@@ -92,13 +93,13 @@ class PantallaAsistenciaPestana extends StatelessWidget {
                           ),
                           icon: const Icon(Icons.check_circle, size: 18),
                           label: Text(
-                            marcados == 0 ? 'Pasar lista' : 'Editar lista',
+                            marcados == 0 ? 'Pasar lista'.tr : 'Editar lista'.tr,
                           ),
                         ),
                         Center(
                           child: TextButton(
                             onPressed: () => _otraFecha(context, t),
-                            child: const Text('Otra fecha'),
+                            child: Text('Otra fecha'.tr),
                           ),
                         ),
                       ],
@@ -146,16 +147,16 @@ class _EstadoPantallaPasarLista extends State<PantallaPasarLista> {
     final t = s.tallerPorId(widget.tallerId);
     final ok = await confirmarAccion(
       context,
-      titulo: '¿Guardar asistencia?',
-      mensaje: 'Se registrará la lista de ${t.nombre} y se sumarán las horas.',
-      textoConfirmar: 'Guardar',
+      titulo: '¿Guardar asistencia?'.tr,
+      mensaje: 'Se registrará la lista de {0} y se sumará 1 sesión a cada alumno presente.'.trp([t.nombre]),
+      textoConfirmar: 'Guardar'.tr,
       icono: Icons.fact_check_rounded,
     );
     if (!ok || !mounted) return;
     final msg = ScaffoldMessenger.of(context);
     s.guardarAsistencia(t, widget.fecha, _m);
     context.pop();
-    msg.showSnackBar(avisoSnack(content: Text('Asistencia guardada')));
+    msg.showSnackBar(avisoSnack(content: Text('Asistencia guardada'.tr)));
   }
 
   @override
@@ -169,7 +170,7 @@ class _EstadoPantallaPasarLista extends State<PantallaPasarLista> {
     final sin = alumnos.length - presentes - faltas;
 
     return EstructuraSubpantalla(
-      title: 'Pasar lista',
+      title: 'Pasar lista'.tr,
       fallback: '/instructor/asistencia',
       child: Column(
         children: [
@@ -195,8 +196,8 @@ class _EstadoPantallaPasarLista extends State<PantallaPasarLista> {
                           fontSize: 12,
                         ),
                       ),
-                      const Text(
-                        'Cada asistencia cuenta como 1 sesión',
+                      Text(
+                        'Cada asistencia cuenta como 1 sesión'.tr,
                         style: const TextStyle(
                           color: Colors.black45,
                           fontSize: 11,
@@ -205,11 +206,11 @@ class _EstadoPantallaPasarLista extends State<PantallaPasarLista> {
                       const SizedBox(height: 12),
                       Row(
                         children: [
-                          _Conteo('Presentes', presentes, ColoresApp.teal),
+                          _Conteo('Presentes'.tr, presentes, ColoresApp.teal),
                           const SizedBox(width: 8),
-                          _Conteo('Faltas', faltas, ColoresApp.danger),
+                          _Conteo('Faltas'.tr, faltas, ColoresApp.danger),
                           const SizedBox(width: 8),
-                          _Conteo('Sin marcar', sin, Colors.black45),
+                          _Conteo('Sin marcar'.tr, sin, Colors.black45),
                         ],
                       ),
                     ],
@@ -287,12 +288,12 @@ class _EstadoPantallaPasarLista extends State<PantallaPasarLista> {
                       _m[a.numeroControl] = true;
                     }
                   }),
-                  child: const Text('Marcar todos presentes'),
+                  child: Text('Marcar todos presentes'.tr),
                 ),
                 FilledButton.icon(
                   onPressed: _save,
                   icon: const Icon(Icons.check_circle),
-                  label: const Text('Guardar asistencia'),
+                  label: Text('Guardar asistencia'.tr),
                 ),
               ],
             ),

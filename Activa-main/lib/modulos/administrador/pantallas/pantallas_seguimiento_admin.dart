@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../datos/estado_app.dart';
-import '../../../datos/constantes_app.dart';
 import '../../../nucleo/componentes/tarjeta_app.dart';
 import '../../../nucleo/tema/tema_app.dart';
+import '../../../nucleo/utilidades/traducciones.dart';
 
 // Estrellitas de un promedio (ej. 4.3 -> 4 llenas, 1 vacía)
 class EstrellasPromedio extends StatelessWidget {
@@ -70,6 +70,8 @@ Widget _mini(String numero, String etiqueta, Color color) => Expanded(
 );
 
 // ───────── Alumnos ─────────
+// Cada día con asistencia suma 1 sesión; no hay meta ni límite. La barra
+// compara a cada alumno contra el que lleva más sesiones.
 class VistaAlumnosAdmin extends StatelessWidget {
   const VistaAlumnosAdmin({super.key});
 
@@ -77,9 +79,10 @@ class VistaAlumnosAdmin extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = context.watch<EstadoApp>();
     final alumnos = [...s.todosAlumnos]
-      ..sort((a, b) => s.horasAlumno(a).compareTo(s.horasAlumno(b)));
-    final completos = alumnos.where((a) => s.horasAlumno(a) >= metaSesiones);
-    final bajos = alumnos.where((a) => s.horasAlumno(a) < metaSesiones * 0.3);
+      ..sort((a, b) => s.sesionesAlumno(b).compareTo(s.sesionesAlumno(a)));
+    final conSesiones = alumnos.where((a) => s.sesionesAlumno(a) > 0);
+    final sinSesiones = alumnos.where((a) => s.sesionesAlumno(a) == 0);
+    final maximo = alumnos.isEmpty ? 0 : s.sesionesAlumno(alumnos.first);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -87,26 +90,24 @@ class VistaAlumnosAdmin extends StatelessWidget {
         const SizedBox(height: 4),
         Row(
           children: [
-            _mini('${alumnos.length}', 'Alumnos', ColoresApp.primary),
+            _mini('${alumnos.length}', 'Alumnos'.tr, ColoresApp.primary),
             const SizedBox(width: 8),
-            _mini('${completos.length}', 'Completaron', ColoresApp.teal),
+            _mini('${conSesiones.length}', 'Con sesiones'.tr, ColoresApp.teal),
             const SizedBox(width: 8),
-            _mini('${bajos.length}', 'Bajo avance', ColoresApp.warning),
+            _mini('${sinSesiones.length}', 'Sin sesiones'.tr, ColoresApp.warning),
           ],
         ),
-        _titulo('Avance por alumno (menor a mayor)'),
+        _titulo('Sesiones por alumno (de mayor a menor)'.tr),
         for (final a in alumnos)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: Builder(
               builder: (_) {
-                final h = s.horasAlumno(a);
-                final p = (h / metaSesiones).clamp(0.0, 1.0);
-                final (estado, color) = h >= metaSesiones
-                    ? ('Completó', ColoresApp.teal)
-                    : h >= metaSesiones * 0.3
-                    ? ('En progreso', ColoresApp.primary)
-                    : ('Bajo avance', ColoresApp.warning);
+                final h = s.sesionesAlumno(a);
+                final p = maximo == 0 ? 0.0 : (h / maximo).clamp(0.0, 1.0);
+                final (estado, color) = h > 0
+                    ? ('Con sesiones'.tr, ColoresApp.teal)
+                    : ('Sin sesiones'.tr, ColoresApp.warning);
                 return TarjetaApp(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -132,8 +133,7 @@ class VistaAlumnosAdmin extends StatelessWidget {
                         ],
                       ),
                       Text(
-                        'Control: ${a.numeroControl} · $h / $metaSesiones '
-                        '${metaSesiones == 1 ? 'sesión' : 'sesiones'}',
+                        'Control: {0} · {1}'.trp([a.numeroControl, textoSesiones(h)]),
                         style: const TextStyle(
                           color: Colors.black54,
                           fontSize: 12,
@@ -170,7 +170,7 @@ class VistaInstructoresAdmin extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _titulo('Seguimiento de instructores'),
+        _titulo('Seguimiento de instructores'.tr),
         for (final i in s.instructores)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
@@ -206,7 +206,7 @@ class VistaInstructoresAdmin extends StatelessWidget {
                             style: const TextStyle(fontSize: 12),
                           ),
                           Text(
-                            '${s.listasRegistradasDe(i.id)} listas tomadas',
+                            '{0} listas tomadas'.trp([s.listasRegistradasDe(i.id)]),
                             style: const TextStyle(fontSize: 12),
                           ),
                         ],
@@ -218,7 +218,7 @@ class VistaInstructoresAdmin extends StatelessWidget {
                           const SizedBox(width: 6),
                           Text(
                             prom == null
-                                ? 'Sin calificaciones'
+                                ? 'Sin calificaciones'.tr
                                 : '${prom.toStringAsFixed(1)} (${s.respuestasDeInstructor(i.id)})',
                             style: const TextStyle(
                               fontSize: 12,
@@ -272,7 +272,7 @@ class VistaEncuestasAdmin extends StatelessWidget {
                   children: [
                     EstrellasPromedio(general, tamano: 20),
                     Text(
-                      '${s.encuestas.length} encuestas contestadas',
+                      '{0} encuestas contestadas'.trp([s.encuestas.length]),
                       style: const TextStyle(
                         color: Colors.black54,
                         fontSize: 12,
@@ -284,7 +284,7 @@ class VistaEncuestasAdmin extends StatelessWidget {
             ],
           ),
         ),
-        _titulo('Calificación de los clubes'),
+        _titulo('Calificación de los clubes'.tr),
         for (final t in s.talleres)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
@@ -309,7 +309,7 @@ class VistaEncuestasAdmin extends StatelessWidget {
               ),
             ),
           ),
-        _titulo('Calificación de los instructores'),
+        _titulo('Calificación de los instructores'.tr),
         for (final i in s.instructores)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
@@ -335,7 +335,7 @@ class VistaEncuestasAdmin extends StatelessWidget {
             ),
           ),
         if (comentarios.isNotEmpty) ...[
-          _titulo('Comentarios recientes'),
+          _titulo('Comentarios recientes'.tr),
           for (final e in comentarios)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),

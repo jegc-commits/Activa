@@ -18,6 +18,7 @@ import '../componentes/tarjeta_taller.dart';
 import '../../../datos/sesion.dart';
 import '../../../nucleo/componentes/avisos.dart';
 import '../../../nucleo/utilidades/textos.dart';
+import '../../../nucleo/utilidades/traducciones.dart';
 
 // ───────────────────── Favoritos ─────────────────────
 class PantallaFavoritos extends StatelessWidget {
@@ -31,7 +32,7 @@ class PantallaFavoritos extends StatelessWidget {
         .toList();
 
     return EstructuraSubpantalla(
-      title: 'Mis favoritos',
+      title: 'Mis favoritos'.tr,
       fallback: '/alumno/perfil',
       child: lista.isEmpty
           ? Padding(
@@ -53,8 +54,8 @@ class PantallaFavoritos extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 20),
-                  const Text(
-                    'Aún no tienes favoritos',
+                  Text(
+                    'Aún no tienes favoritos'.tr,
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
@@ -62,14 +63,14 @@ class PantallaFavoritos extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
-                    'Toca el corazón en cualquier taller para guardarla aquí.',
+                  Text(
+                    'Toca el corazón en cualquier taller para guardarlo aquí.'.tr,
                     textAlign: TextAlign.center,
                     style: TextStyle(color: ColoresApp.muted, fontSize: 13),
                   ),
                   const SizedBox(height: 24),
                   BotonActiva(
-                    etiqueta: 'Explorar talleres',
+                    etiqueta: 'Explorar talleres'.tr,
                     icono: Icons.arrow_forward_rounded,
                     alPresionar: () => context.go('/alumno/explorar'),
                   ),
@@ -150,13 +151,6 @@ class PantallaIdioma extends StatelessWidget {
               ).toList(),
             ),
           ),
-          const SizedBox(height: 12),
-          const Text(
-            'Se traducen el menú, Inicio, Explorar, Mis talleres, el detalle '
-            'de cada taller, Perfil, Configuración, Avisos, Chats grupales y '
-            'Acerca de; el resto de pantallas se irán agregando.',
-            style: TextStyle(color: ColoresApp.muted, fontSize: 12),
-          ),
         ],
       ),
     );
@@ -213,35 +207,35 @@ class PantallaAvisoPrivacidad extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => EstructuraSubpantalla(
-    title: 'Aviso de privacidad',
+    title: 'Aviso de privacidad'.tr,
     fallback: '/perfil/configuracion',
     child: ListView(
       padding: const EdgeInsets.all(20),
       children: [
         _bloque(
           Icons.badge_outlined,
-          'Qué datos usamos',
-          'Tu nombre, número de control, grupo, correo institucional, los talleres en las que te inscribes y tu asistencia.',
+          'Qué datos usamos'.tr,
+          'Tu nombre, número de control, grupo, correo institucional, los talleres en los que te inscribes y tu asistencia.'.tr,
         ),
         _bloque(
           Icons.flag_outlined,
-          'Para qué los usamos',
-          'Para gestionar tus inscripciones, llevar el control de cupos y asistencia, contar tus horas paraescolares y enviarte avisos.',
+          'Para qué los usamos'.tr,
+          'Para gestionar tus inscripciones, llevar el control de cupos y asistencia, contar tus sesiones paraescolares y enviarte avisos.'.tr,
         ),
         _bloque(
           Icons.lock_outline_rounded,
-          'Cómo los protegemos',
-          'Solo el personal responsable de las talleres paraescolares puede consultar tu información.',
+          'Cómo los protegemos'.tr,
+          'Solo el personal responsable de los talleres paraescolares puede consultar tu información.'.tr,
         ),
         _bloque(
           Icons.contact_support_outlined,
-          'Tus derechos',
-          'Puedes pedir en la coordinación de paraescolares que corrijan o eliminen tus datos.',
+          'Tus derechos'.tr,
+          'Puedes pedir en la coordinación de paraescolares que corrijan o eliminen tus datos.'.tr,
         ),
-        const Padding(
+        Padding(
           padding: EdgeInsets.only(top: 6),
           child: Text(
-            'Resumen informativo del prototipo ACTIVA.',
+            'Resumen informativo del prototipo ACTIVA.'.tr,
             textAlign: TextAlign.center,
             style: TextStyle(color: Colors.black38, fontSize: 11),
           ),
@@ -283,15 +277,32 @@ class PantallaAyuda extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => EstructuraSubpantalla(
-    title: 'Ayuda y soporte',
+    title: 'Ayuda y soporte'.tr,
     fallback: '/perfil/configuracion',
     child: ListView(
       padding: const EdgeInsets.all(20),
       children: [
-        const Padding(
+        TarjetaApp(
+          padding: EdgeInsets.zero,
+          child: ListTile(
+            leading: const Icon(
+              Icons.menu_book_rounded,
+              color: ColoresApp.primary,
+            ),
+            title: Text(
+              'Manual de usuario'.tr,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+            subtitle: Text('Léelo aquí o descárgalo en PDF'.tr),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => context.push('/perfil/manual'),
+          ),
+        ),
+        const SizedBox(height: 16),
+        Padding(
           padding: EdgeInsets.fromLTRB(4, 0, 0, 10),
           child: Text(
-            'Preguntas frecuentes',
+            'Preguntas frecuentes'.tr,
             style: TextStyle(
               fontWeight: FontWeight.w800,
               color: ColoresApp.navy,
@@ -304,23 +315,28 @@ class PantallaAyuda extends StatelessWidget {
           child: Column(
             children: [
               _pregunta(
-                '¿Cómo me inscribo a una talleres?',
-                'Entra a Explorar, elige el taller y toca "Inscribirme". Al confirmar recibirás tu comprobante con folio y código QR.',
+                '¿Cómo me inscribo a un taller?'.tr,
+                'Entra a Explorar, elige el taller y toca "Inscribirme". Al confirmar recibirás tu comprobante con folio y código QR.'.tr,
               ),
               const Divider(),
               _pregunta(
-                '¿Cómo me doy de baja?',
-                'En Mis talleres abre el taller y elige la opción para cancelar tu inscripción.',
+                '¿Cómo me doy de baja?'.tr,
+                'En Mis talleres abre el taller y elige la opción para cancelar tu inscripción.'.tr,
               ),
               const Divider(),
               _pregunta(
-                '¿Qué pasa si el cupo está lleno?',
-                'El botón de inscripción se deshabilita. Activa los avisos de cupos disponibles para enterarte cuando se libere un lugar.',
+                '¿Qué pasa si el cupo está lleno?'.tr,
+                'El botón de inscripción se deshabilita. Activa los avisos de cupos disponibles para enterarte cuando se libere un lugar.'.tr,
               ),
               const Divider(),
               _pregunta(
-                '¿Cuándo se habilita la constancia final?',
-                'Cuando completes las 60 horas de tu taller paraescolar.',
+                '¿Cómo se cuentan mis sesiones?'.tr,
+                'Cada día que tu instructor te marca asistencia en un taller suma 1 sesión. Las sesiones se acumulan y no tienen límite.'.tr,
+              ),
+              const Divider(),
+              _pregunta(
+                '¿Cómo descargo mi constancia?'.tr,
+                'En Mis comprobantes puedes descargar en cualquier momento tu constancia con las sesiones que llevas acumuladas hasta hoy.'.tr,
               ),
             ],
           ),
@@ -342,9 +358,9 @@ class PantallaAyuda extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 14),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  '¿Necesitas más ayuda? Acude a la coordinación de paraescolares de tu universidad.',
+                  '¿Necesitas más ayuda? Acude a la coordinación de paraescolares de tu universidad.'.tr,
                   style: TextStyle(
                     fontSize: 12.5,
                     height: 1.45,

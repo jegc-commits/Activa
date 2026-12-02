@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import '../../../nucleo/tema/tema_app.dart';
 import '../../../nucleo/componentes/fondo_olas.dart';
 import '../../../nucleo/componentes/logo_app.dart';
+import '../../../nucleo/utilidades/traducciones.dart';
 
 class PantallaCarga extends StatefulWidget {
   const PantallaCarga({super.key});
@@ -69,7 +70,7 @@ class _EstadoPantallaCarga extends State<PantallaCarga>
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Conecta · Participa · Vive tu escuela',
+                  'Conecta · Participa · Vive tu escuela'.tr,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: ColoresApp.sky.withValues(alpha: 0.95),
@@ -82,7 +83,7 @@ class _EstadoPantallaCarga extends State<PantallaCarga>
                   builder: (_, _) => Column(
                     children: [
                       Text(
-                        'Cargando tu experiencia…',
+                        'Cargando tu experiencia…'.tr,
                         style: TextStyle(
                           color: Colors.white.withValues(alpha: 0.85),
                           fontSize: 12.5,

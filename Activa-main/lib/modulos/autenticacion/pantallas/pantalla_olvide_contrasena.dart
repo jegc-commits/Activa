@@ -10,6 +10,7 @@ import '../../../nucleo/tema/tema_app.dart';
 import '../../../nucleo/utilidades/reglas_contrasena.dart';
 import '../../../nucleo/componentes/estructura_autenticacion.dart';
 import '../../../nucleo/componentes/avisos.dart';
+import '../../../nucleo/utilidades/traducciones.dart';
 
 class PantallaOlvideContrasena extends StatefulWidget {
   const PantallaOlvideContrasena({super.key});
@@ -61,7 +62,7 @@ class _EstadoPantallaOlvideContrasena extends State<PantallaOlvideContrasena> {
   void _mostrarCodigoDePrueba(String codigo) {
     ScaffoldMessenger.of(context).showSnackBar(
       avisoSnack(
-        content: Text('Modo de prueba: tu código es $codigo'),
+        content: Text('Modo de prueba: tu código es {0}'.trp([codigo])),
         duration: const Duration(seconds: 6),
       ),
     );
@@ -93,7 +94,7 @@ class _EstadoPantallaOlvideContrasena extends State<PantallaOlvideContrasena> {
       _mostrarCodigoDePrueba(r.codigo!);
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        avisoSnack(content: const Text('Te enviamos el código a tu correo')),
+        avisoSnack(content: Text('Te enviamos el código a tu correo'.tr)),
       );
     }
     setState(() => _step = 1);
@@ -101,14 +102,14 @@ class _EstadoPantallaOlvideContrasena extends State<PantallaOlvideContrasena> {
 
   void _verify() {
     if (_code.text.length != 6) {
-      setState(() => _codeError = 'Escribe los 6 dígitos');
+      setState(() => _codeError = 'Escribe los 6 dígitos'.tr);
       return;
     }
     final ok = context.read<EstadoSesion>().verificarCodigoRecuperacion(
       _code.text,
     );
     if (!ok) {
-      setState(() => _codeError = 'Código incorrecto o vencido');
+      setState(() => _codeError = 'Código incorrecto o vencido'.tr);
       return;
     }
     setState(() {
@@ -142,12 +143,12 @@ class _EstadoPantallaOlvideContrasena extends State<PantallaOlvideContrasena> {
 
   @override
   Widget build(BuildContext context) {
-    const titles = [
-      '¿Olvidaste tu contraseña?',
-      'Verifica tu código',
-      'Nueva contraseña',
+    final titles = [
+      '¿Olvidaste tu contraseña?'.tr,
+      'Verifica tu código'.tr,
+      'Nueva contraseña'.tr,
     ];
-    const subs = ['Paso 1 de 3 · Tu correo', 'Paso 2 de 3', 'Paso 3 de 3'];
+    final subs = ['Paso 1 de 3 · Tu correo'.tr, 'Paso 2 de 3'.tr, 'Paso 3 de 3'.tr];
     return EstructuraAutenticacion(
       title: titles[_step],
       subtitle: subs[_step],
@@ -182,14 +183,14 @@ class _EstadoPantallaOlvideContrasena extends State<PantallaOlvideContrasena> {
       children: [
         _badge(Icons.lock),
         const SizedBox(height: 16),
-        const Text(
-          'Escribe tu matrícula o tu correo y te enviaremos un código de verificación de 6 dígitos.',
+        Text(
+          'Escribe tu matrícula o tu correo y te enviaremos un código de verificación de 6 dígitos.'.tr,
           textAlign: TextAlign.center,
           style: TextStyle(color: Colors.black54, fontSize: 13),
         ),
         const SizedBox(height: 20),
-        const Text(
-          'Matrícula o correo electrónico',
+        Text(
+          'Matrícula o correo electrónico'.tr,
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 8),
@@ -202,7 +203,7 @@ class _EstadoPantallaOlvideContrasena extends State<PantallaOlvideContrasena> {
           ),
           onChanged: (_) => setState(() => _emailError = null),
           validator: (v) =>
-              (v == null || v.trim().isEmpty) ? 'Campo requerido' : null,
+              (v == null || v.trim().isEmpty) ? 'Campo requerido'.tr : null,
         ),
         const SizedBox(height: 20),
         FilledButton(
@@ -216,13 +217,13 @@ class _EstadoPantallaOlvideContrasena extends State<PantallaOlvideContrasena> {
                     color: Colors.white,
                   ),
                 )
-              : const Text('Enviar código'),
+              : Text('Enviar código'.tr),
         ),
         Center(
           child: TextButton.icon(
             onPressed: () => context.go('/inicio-sesion'),
             icon: const Icon(Icons.arrow_back, size: 18),
-            label: const Text('Volver a iniciar sesión'),
+            label: Text('Volver a iniciar sesión'.tr),
           ),
         ),
       ],
@@ -234,7 +235,7 @@ class _EstadoPantallaOlvideContrasena extends State<PantallaOlvideContrasena> {
       _badge(Icons.email),
       const SizedBox(height: 16),
       Text(
-        'Enviamos un código a $_correoMostrar. Escríbelo para continuar.',
+        'Enviamos un código a {0}. Escríbelo para continuar.'.trp([_correoMostrar]),
         textAlign: TextAlign.center,
         style: const TextStyle(color: Colors.black54, fontSize: 13),
       ),
@@ -260,7 +261,7 @@ class _EstadoPantallaOlvideContrasena extends State<PantallaOlvideContrasena> {
       const SizedBox(height: 8),
       _seconds > 0
           ? Text(
-              '¿No lo recibiste? Reenviar en $_countdown',
+              '¿No lo recibiste? Reenviar en {0}'.trp([_countdown]),
               style: const TextStyle(color: Colors.black54, fontSize: 12),
             )
           : TextButton(
@@ -274,22 +275,22 @@ class _EstadoPantallaOlvideContrasena extends State<PantallaOlvideContrasena> {
                 } else {
                   ScaffoldMessenger.of(context).showSnackBar(
                     avisoSnack(
-                      content: const Text('Te enviamos un código nuevo'),
+                      content: Text('Te enviamos un código nuevo'.tr),
                     ),
                   );
                 }
               },
-              child: const Text('Reenviar código'),
+              child: Text('Reenviar código'.tr),
             ),
       const SizedBox(height: 12),
-      FilledButton(onPressed: _verify, child: const Text('Verificar código')),
+      FilledButton(onPressed: _verify, child: Text('Verificar código'.tr)),
       TextButton(
         onPressed: () {
           _timer?.cancel();
           context.read<EstadoSesion>().cancelarRecuperacion();
           setState(() => _step = 0);
         },
-        child: const Text('Cambiar correo'),
+        child: Text('Cambiar correo'.tr),
       ),
     ],
   );
@@ -301,13 +302,13 @@ class _EstadoPantallaOlvideContrasena extends State<PantallaOlvideContrasena> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Crea una contraseña nueva que no hayas usado antes.',
+          Text(
+            'Crea una contraseña nueva que no hayas usado antes.'.tr,
             style: TextStyle(color: Colors.black54, fontSize: 13),
           ),
           const SizedBox(height: 16),
-          const Text(
-            'Nueva contraseña',
+          Text(
+            'Nueva contraseña'.tr,
             style: TextStyle(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
@@ -324,7 +325,7 @@ class _EstadoPantallaOlvideContrasena extends State<PantallaOlvideContrasena> {
             ),
             validator: (v) => ReglasContrasena(v ?? '').valid
                 ? null
-                : 'No cumple los requisitos',
+                : 'No cumple los requisitos'.tr,
           ),
           const SizedBox(height: 8),
           Row(
@@ -353,8 +354,8 @@ class _EstadoPantallaOlvideContrasena extends State<PantallaOlvideContrasena> {
               ),
             ),
           const SizedBox(height: 16),
-          const Text(
-            'Confirmar contraseña',
+          Text(
+            'Confirmar contraseña'.tr,
             style: TextStyle(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
@@ -365,16 +366,16 @@ class _EstadoPantallaOlvideContrasena extends State<PantallaOlvideContrasena> {
               prefixIcon: Icon(Icons.lock_outline),
             ),
             validator: (v) =>
-                v == _pass.text ? null : 'Las contraseñas no coinciden',
+                v == _pass.text ? null : 'Las contraseñas no coinciden'.tr,
           ),
           const SizedBox(height: 16),
-          _Requisito('Mínimo 8 caracteres', rules.minLength),
-          _Requisito('Una letra mayúscula y un número', rules.upperAndDigit),
-          _Requisito('Un carácter especial (@, #, \$, !)', rules.special),
+          _Requisito('Mínimo 8 caracteres'.tr, rules.minLength),
+          _Requisito('Una letra mayúscula y un número'.tr, rules.upperAndDigit),
+          _Requisito('Un carácter especial (@, #, \$, !)'.tr, rules.special),
           const SizedBox(height: 24),
           FilledButton(
             onPressed: _save,
-            child: const Text('Guardar contraseña'),
+            child: Text('Guardar contraseña'.tr),
           ),
         ],
       ),

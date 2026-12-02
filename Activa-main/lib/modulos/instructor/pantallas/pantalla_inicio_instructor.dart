@@ -12,6 +12,7 @@ import '../../../datos/estado_app.dart';
 import '../../alumno/componentes/miniatura_taller.dart';
 
 import '../../../nucleo/componentes/accesos_rapidos.dart';
+import '../../../nucleo/utilidades/traducciones.dart';
 
 class PantallaInicioInstructor extends StatelessWidget {
   const PantallaInicioInstructor({super.key});
@@ -35,7 +36,7 @@ class PantallaInicioInstructor extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '¡Hola, ${i.nombre.trim().isEmpty ? i.nombreCompleto.trim().isEmpty ? 'instructor' : i.nombreCompleto.split(' ').first : i.nombre.split(' ').first}!',
+                      '¡Hola, {0}!'.trp([i.nombre.trim().isEmpty ? i.nombreCompleto.trim().isEmpty ? 'instructor' : i.nombreCompleto.split(' ').first : i.nombre.split(' ').first]),
                       style: const TextStyle(
                         fontSize: 26,
                         fontWeight: FontWeight.w800,
@@ -44,8 +45,8 @@ class PantallaInicioInstructor extends StatelessWidget {
                     ),
                     Text(
                       i.especialidad.trim().isEmpty
-                          ? 'Instructor'
-                          : 'Instructor de ${i.especialidad}',
+                          ? 'Instructor'.tr
+                          : 'Instructor de {0}'.trp([i.especialidad]),
                       style: const TextStyle(
                         color: Colors.black54,
                         fontSize: 13,
@@ -66,21 +67,21 @@ class PantallaInicioInstructor extends StatelessWidget {
           ),
           const SizedBox(height: 20),
           if (t == null)
-            const TarjetaApp(child: Text('Aún no tienes grupos asignados'))
+            TarjetaApp(child: Text('Aún no tienes grupos asignados'.tr))
           else
             _TarjetaSesion(taller: t),
           const SizedBox(height: 14),
           Row(
             children: [
-              _Estadistica(Icons.groups, '$alumnos', 'Alumnos'),
+              _Estadistica(Icons.groups, '$alumnos', 'Alumnos'.tr),
               const SizedBox(width: 10),
               _Estadistica(
                 Icons.check_circle,
                 '${s.porcentajeAsistenciaInstructor} %',
-                'Asistencia',
+                'Asistencia'.tr,
               ),
               const SizedBox(width: 10),
-              _Estadistica(Icons.apps, '${grupos.length}', 'Grupos'),
+              _Estadistica(Icons.apps, '${grupos.length}', 'Grupos'.tr),
             ],
           ),
           const AccesoChats(),
@@ -88,9 +89,9 @@ class PantallaInicioInstructor extends StatelessWidget {
           const SizedBox(height: 24),
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Mis grupos',
+                  'Mis grupos'.tr,
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -100,7 +101,7 @@ class PantallaInicioInstructor extends StatelessWidget {
               ),
               TextButton(
                 onPressed: () => context.go('/instructor/grupos'),
-                child: const Text('Ver todos ›'),
+                child: Text('Ver todos ›'.tr),
               ),
             ],
           ),
@@ -163,7 +164,7 @@ class _TarjetaSesion extends StatelessWidget {
           Row(
             children: [
               Text(
-                hoy ? 'Sesión de hoy' : 'Última sesión',
+                hoy ? 'Sesión de hoy'.tr : 'Última sesión'.tr,
                 style: const TextStyle(color: Colors.black54, fontSize: 12),
               ),
               const Spacer(),
@@ -177,7 +178,7 @@ class _TarjetaSesion extends StatelessWidget {
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
-                  hoy ? 'Hoy · ${h.horaInicio}' : fechaConDia(f),
+                  hoy ? 'Hoy · {0}'.trp([h.horaInicio]) : fechaConDia(f),
                   style: const TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
@@ -231,7 +232,7 @@ class _TarjetaSesion extends StatelessWidget {
                     '/instructor/pasar-lista/${t.id}?fecha=${fechaIso(f)}',
                   ),
                   icon: const Icon(Icons.check_circle, size: 18),
-                  label: const Text('Pasar lista'),
+                  label: Text('Pasar lista'.tr),
                 ),
               ),
               const SizedBox(width: 10),
@@ -243,7 +244,7 @@ class _TarjetaSesion extends StatelessWidget {
                   ),
                   onPressed: () => context.push('/instructor/grupo/${t.id}'),
                   icon: const Icon(Icons.groups, size: 18),
-                  label: const Text('Ver alumnos'),
+                  label: Text('Ver alumnos'.tr),
                 ),
               ),
             ],

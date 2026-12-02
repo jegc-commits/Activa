@@ -1,29 +1,24 @@
-const _meses = [
-  'enero',
-  'febrero',
-  'marzo',
-  'abril',
-  'mayo',
-  'junio',
-  'julio',
-  'agosto',
-  'septiembre',
-  'octubre',
-  'noviembre',
-  'diciembre',
-];
+import 'traducciones.dart';
 
-String fechaLarga(DateTime d) =>
-    '${d.day} de ${_meses[d.month - 1]} de ${d.year}';
+/// "30 de noviembre de 2026" / "November 30, 2026" / "30 novembre 2026"
+String fechaLarga(DateTime d) => switch (Idioma.actual) {
+  'en' => '${nombreMes(d.month)} ${d.day}, ${d.year}',
+  'fr' => '${d.day} ${nombreMes(d.month)} ${d.year}',
+  _ => '${d.day} de ${nombreMes(d.month)} de ${d.year}',
+};
 
 String tiempoRelativo(DateTime d) {
   final diff = DateTime.now().difference(d);
-  if (diff.inMinutes < 60) return 'Hace ${diff.inMinutes.clamp(1, 59)} min';
-  if (diff.inHours < 24) {
-    return 'Hace ${diff.inHours} ${diff.inHours == 1 ? 'hora' : 'horas'}';
+  if (diff.inMinutes < 60) {
+    return 'Hace {0} min'.trp([diff.inMinutes.clamp(1, 59)]);
   }
-  if (diff.inDays == 1) return 'Ayer';
-  return 'Hace ${diff.inDays} días';
+  if (diff.inHours < 24) {
+    return diff.inHours == 1
+        ? 'Hace 1 hora'.tr
+        : 'Hace {0} horas'.trp([diff.inHours]);
+  }
+  if (diff.inDays == 1) return 'Ayer'.tr;
+  return 'Hace {0} días'.trp([diff.inDays]);
 }
 
 bool esNuevo(DateTime d) => DateTime.now().difference(d).inHours < 24;
@@ -33,17 +28,7 @@ String inicialesDe(String nombre) {
   return n.substring(0, n.length < 3 ? n.length : 3).toUpperCase();
 }
 
-const _dias = [
-  'lunes',
-  'martes',
-  'miércoles',
-  'jueves',
-  'viernes',
-  'sábado',
-  'domingo',
-];
-
-String diaNombre(DateTime d) => _dias[d.weekday - 1];
+String diaNombre(DateTime d) => nombreDiaSemana(d.weekday);
 
 String fechaIso(DateTime d) =>
     '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
@@ -53,7 +38,12 @@ bool mismoDia(DateTime a, DateTime b) =>
 
 String fechaConDia(DateTime d) {
   final n = diaNombre(d);
-  return '${n[0].toUpperCase()}${n.substring(1)} ${d.day} de ${_meses[d.month - 1]}';
+  final dia = '${n[0].toUpperCase()}${n.substring(1)}';
+  return switch (Idioma.actual) {
+    'en' => '$dia, ${nombreMes(d.month)} ${d.day}',
+    'fr' => '$dia ${d.day} ${nombreMes(d.month)}',
+    _ => '$dia ${d.day} de ${nombreMes(d.month)}',
+  };
 }
 
 String iniciales(String nombre, String apellido) {

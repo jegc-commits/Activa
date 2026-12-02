@@ -15,12 +15,20 @@ enum TipoToast { exito, error, advertencia, info }
 // Adivina el tipo de aviso a partir del texto
 TipoToast _tipoDe(String texto) {
   final t = texto.toLowerCase();
+  // Se revisan las palabras en español, inglés y francés, porque el texto
+  // del aviso ya viene traducido al idioma que eligió la persona.
   const error = [
     'incorrect',
     'error',
+    'erreur',
     'no se pudo',
     'no fue posible',
+    'could not',
+    'impossible',
     'traslape',
+    'overlap',
+    'conflict',
+    'conflit',
     'inválid',
     'invalid',
   ];
@@ -37,6 +45,28 @@ TipoToast _tipoDe(String texto) {
     'enviad',
     'atendida',
     'eliminada',
+    'created',
+    'added',
+    'saved',
+    'published',
+    'updated',
+    'generated',
+    'changes',
+    'you unenrolled',
+    'sent',
+    'handled',
+    'deleted',
+    'créé',
+    'ajouté',
+    'enregistré',
+    'publié',
+    'mis à jour',
+    'généré',
+    'modifications',
+    'désinscrit',
+    'envoyé',
+    'traitée',
+    'supprimé',
   ];
   const advertencia = [
     'acepta',
@@ -44,6 +74,12 @@ TipoToast _tipoDe(String texto) {
     'proximamente',
     'simulad',
     'requerid',
+    'accept',
+    'coming soon',
+    'required',
+    'bientôt',
+    'obligatoire',
+    'requis',
   ];
   if (error.any(t.contains)) return TipoToast.error;
   if (advertencia.any(t.contains)) return TipoToast.advertencia;

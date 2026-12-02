@@ -1,3 +1,5 @@
+import 'traducciones.dart';
+
 class ReglasContrasena {
   ReglasContrasena(this.value);
   final String value;
@@ -15,12 +17,12 @@ class ReglasContrasena {
     value.length >= 12,
   ].where((ok) => ok).length;
 
-  String get label => const [
-    'Muy débil',
-    'Débil',
-    'Aceptable',
-    'Contraseña segura',
-    'Contraseña muy segura',
+  String get label => [
+    'Muy débil'.tr,
+    'Débil'.tr,
+    'Aceptable'.tr,
+    'Contraseña segura'.tr,
+    'Contraseña muy segura'.tr,
   ][score];
 
   // El carácter especial es recomendado, no obligatorio (como en tu mockup)

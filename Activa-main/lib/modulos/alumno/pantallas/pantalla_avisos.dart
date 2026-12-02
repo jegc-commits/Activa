@@ -12,6 +12,7 @@ import '../../../nucleo/tema/tema_app.dart';
 import '../../../nucleo/utilidades/estilo_aviso.dart';
 import '../../../nucleo/utilidades/formateadores.dart';
 import '../../../nucleo/utilidades/textos.dart';
+import '../../../nucleo/utilidades/traducciones.dart';
 
 class PantallaAvisos extends StatefulWidget {
   const PantallaAvisos({super.key});
@@ -70,7 +71,7 @@ class _EstadoAvisos extends State<PantallaAvisos> {
                       ),
                       Text(
                         // 🛡️ Si no hay taller, mostramos "Aviso general"
-                        '${taller?.nombre ?? 'Aviso general'} · ${a.tipo.etiqueta}',
+                        '${taller?.nombre ?? 'Aviso general'.tr} · ${a.tipo.etiqueta}',
                         style: const TextStyle(
                           color: ColoresApp.primary,
                           fontSize: 12,
@@ -104,7 +105,7 @@ class _EstadoAvisos extends State<PantallaAvisos> {
                         context.push('/taller/${taller.id}');
                       },
                       icon: const Icon(Icons.open_in_new_rounded, size: 18),
-                      label: const Text('Ver taller'),
+                      label: Text('Ver taller'.tr),
                     ),
                   ),
                 ],
@@ -121,7 +122,7 @@ class _EstadoAvisos extends State<PantallaAvisos> {
                         context.push('/chat/${taller!.id}');
                       },
                       icon: const Icon(Icons.forum_rounded, size: 18),
-                      label: const Text('Abrir chat'),
+                      label: Text('Abrir chat'.tr),
                     ),
                   ),
                 ],
@@ -133,7 +134,7 @@ class _EstadoAvisos extends State<PantallaAvisos> {
                   s.marcarAviso(a.id, leido: false);
                   Navigator.pop(sheet);
                 },
-                child: const Text('Marcar como no leído'),
+                child: Text('Marcar como no leído'.tr),
               ),
             ),
           ],
@@ -177,10 +178,10 @@ class _EstadoAvisos extends State<PantallaAvisos> {
                     ? null
                     : () {
                         s.marcarTodosLeidos();
-                        _msg('Todo marcado como leído');
+                        _msg('Todo marcado como leído'.tr);
                       },
                 icon: const Icon(Icons.done_all_rounded, size: 18),
-                label: const Text('Marcar todo'),
+                label: Text('Marcar todo'.tr),
               ),
             ],
           ),
@@ -192,7 +193,7 @@ class _EstadoAvisos extends State<PantallaAvisos> {
             child: Row(
               children: [
                 FilterChip(
-                  label: Text('Sin leer (${s.avisosSinLeer})'),
+                  label: Text('Sin leer ({0})'.trp([s.avisosSinLeer])),
                   selected: _soloSinLeer,
                   onSelected: (v) => setState(() => _soloSinLeer = v),
                 ),
@@ -207,7 +208,7 @@ class _EstadoAvisos extends State<PantallaAvisos> {
                 ],
                 FilterChip(
                   avatar: const Icon(Icons.archive_outlined, size: 16),
-                  label: Text('Archivados (${s.avisosArchivados.length})'),
+                  label: Text('Archivados ({0})'.trp([s.avisosArchivados.length])),
                   selected: _archivados,
                   onSelected: (v) => setState(() => _archivados = v),
                 ),
@@ -216,11 +217,11 @@ class _EstadoAvisos extends State<PantallaAvisos> {
           ),
           const SizedBox(height: 14),
           if (lista.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(top: 40),
               child: Center(
                 child: Text(
-                  'No hay avisos aquí',
+                  'No hay avisos aquí'.tr,
                   style: TextStyle(color: Colors.black54),
                 ),
               ),
@@ -240,28 +241,28 @@ class _EstadoAvisos extends State<PantallaAvisos> {
                 },
                 onDismissed: (_) {
                   s.archivarAviso(a.id, archivar: !_archivados);
-                  _msg(_archivados ? 'Aviso restaurado' : 'Aviso archivado');
+                  _msg(_archivados ? 'Aviso restaurado'.tr : 'Aviso archivado'.tr);
                 },
                 background: _fondoSwipe(
                   ColoresApp.primary,
                   _archivados ? Icons.unarchive_rounded : Icons.archive_rounded,
-                  _archivados ? 'Restaurar' : 'Archivar',
+                  _archivados ? 'Restaurar'.tr : 'Archivar'.tr,
                   Alignment.centerLeft,
                 ),
                 secondaryBackground: _fondoSwipe(
                   ColoresApp.teal,
                   Icons.mark_email_read_rounded,
-                  s.avisoLeido(a.id) ? 'No leído' : 'Leído',
+                  s.avisoLeido(a.id) ? 'No leído'.tr : 'Leído'.tr,
                   Alignment.centerRight,
                 ),
                 child: _tarjeta(s, a),
               ),
             ),
           if (lista.isNotEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(top: 4),
               child: Text(
-                'Desliza → para archivar · ← para marcar leído',
+                'Desliza → para archivar · ← para marcar leído'.tr,
                 textAlign: TextAlign.center,
                 style: TextStyle(color: Colors.black38, fontSize: 12),
               ),

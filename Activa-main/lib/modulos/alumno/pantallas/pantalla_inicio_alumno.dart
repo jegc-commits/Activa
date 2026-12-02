@@ -19,6 +19,7 @@ import '../componentes/tarjeta_taller.dart';
 
 import '../../../nucleo/componentes/accesos_rapidos.dart';
 import '../../../nucleo/utilidades/textos.dart';
+import '../../../nucleo/utilidades/traducciones.dart';
 
 // Pantalla sin estado propio, los datos vienen de EstadoApp
 class PantallaInicioAlumno extends StatelessWidget {
@@ -35,7 +36,7 @@ class PantallaInicioAlumno extends StatelessWidget {
     final iniciales = inicialesDe(nombre);
     // sesiones de paraescolares o clubs que lleva acumuladas el alumno
     // (una por cada vez que el instructor lo marca presente; no hay tope)
-    final sesiones = state.horasRealizadas;
+    final sesiones = state.sesionesRealizadas;
     // busca una actividad con cupo y donde NO esté inscrito
     final sugerido =
         state.talleres
@@ -78,7 +79,7 @@ class PantallaInicioAlumno extends StatelessWidget {
                             children: [
                               // Saludo con el nombre
                               Text(
-                                '¡Hola, $nombre!',
+                                '¡Hola, {0}!'.trp([nombre]),
                                 style: TextStyle(
                                   fontFamily: FuentesApp.century,
                                   color: Colors.white,
@@ -88,7 +89,7 @@ class PantallaInicioAlumno extends StatelessWidget {
                               ),
                               // Frase pequeña debajo del saludo
                               Text(
-                                'Vive tu escuela.',
+                                'Vive tu escuela.'.tr,
                                 style: TextStyle(
                                   color: Colors.white.withValues(alpha: 0.75),
                                   fontSize: 13,
@@ -219,7 +220,7 @@ class PantallaInicioAlumno extends StatelessWidget {
                                 ),
                                 // Ejemplo: "23 sesiones"
                                 Text(
-                                  '$sesiones ${sesiones == 1 ? 'sesión' : 'sesiones'}',
+                                  textoSesiones(sesiones),
                                   style: TextStyle(
                                     fontFamily: FuentesApp.century,
                                     color: Colors.white,
@@ -230,8 +231,8 @@ class PantallaInicioAlumno extends StatelessWidget {
                                 const SizedBox(height: 2),
                                 Text(
                                   sesiones == 0
-                                      ? 'Inscríbete a un taller para empezar'
-                                      : '¡Sigue sumando sesiones!',
+                                      ? 'Inscríbete a un taller para empezar'.tr
+                                      : '¡Sigue sumando sesiones!'.tr,
                                   style: const TextStyle(
                                     color: ColoresApp.sky,
                                     fontSize: 12,
@@ -261,7 +262,7 @@ class PantallaInicioAlumno extends StatelessWidget {
               const SizedBox(height: 26),
               // Título de categorías con botón "Ver todos"
               _EncabezadoSeccion(
-                'Encuentra algo para ti',
+                'Encuentra algo para ti'.tr,
                 onSeeAll: () => context.go('/alumno/explorar'),
               ),
               const SizedBox(height: 12),
@@ -274,23 +275,23 @@ class PantallaInicioAlumno extends StatelessWidget {
                   children: [
                     _ChipCategoria(
                       Icons.apps_rounded,
-                      'Todas',
+                      'Todas'.tr,
                       () => context.go('/alumno/explorar'),
                     ),
                     _ChipCategoria(
                       Icons.sports_soccer,
-                      'Deportes',
-                      () => context.go('/alumno/explorar'),
+                      'Deportes'.tr,
+                      () => context.go('/alumno/explorar?cat=deportes'),
                     ),
                     _ChipCategoria(
                       Icons.theater_comedy,
-                      'Cultura',
-                      () => context.go('/alumno/explorar'),
+                      'Cultura'.tr,
+                      () => context.go('/alumno/explorar?cat=cultura'),
                     ),
                     _ChipCategoria(
                       Icons.star_rounded,
-                      'Otros',
-                      () => context.go('/alumno/explorar'),
+                      'Otros'.tr,
+                      () => context.go('/alumno/explorar?cat=otros'),
                     ),
                   ],
                 ),
@@ -299,7 +300,7 @@ class PantallaInicioAlumno extends StatelessWidget {
 
               // Título de la actividad sugerida
               Text(
-                'Talleres sugerida',
+                'Taller sugerido'.tr,
                 style: TextStyle(
                   fontFamily: FuentesApp.century,
                   fontSize: 16,
@@ -310,8 +311,8 @@ class PantallaInicioAlumno extends StatelessWidget {
               const SizedBox(height: 12),
               // Tarjeta de la actividad sugerida
               if (sugerido == null)
-                const TarjetaApp(
-                  child: Text('Todavía no hay talleres disponibles.'),
+                TarjetaApp(
+                  child: Text('Todavía no hay talleres disponibles.'.tr),
                 )
               else
                 AparicionSuave(
@@ -372,13 +373,13 @@ class PantallaInicioAlumno extends StatelessWidget {
 
               // Título de avisos con "Ver todos"
               _EncabezadoSeccion(
-                'Avisos recientes',
+                'Avisos recientes'.tr,
                 onSeeAll: () => context.go('/alumno/avisos'),
               ),
               const SizedBox(height: 12),
               // Tarjeta del aviso más reciente
               if (aviso == null)
-                const TarjetaApp(child: Text('No hay avisos por ahora.'))
+                TarjetaApp(child: Text('No hay avisos por ahora.'.tr))
               else
                 AparicionSuave(
                   delay: const Duration(milliseconds: 400),
@@ -461,7 +462,7 @@ class _EncabezadoSeccion extends StatelessWidget {
         ),
       ),
       // btn de texto, toma el color del tema
-      TextButton(onPressed: onSeeAll, child: const Text('Ver todos ›')),
+      TextButton(onPressed: onSeeAll, child: Text('Ver todos ›'.tr)),
     ],
   );
 }

@@ -15,6 +15,7 @@ import '../../alumno/componentes/miniatura_taller.dart';
 import '../../../nucleo/componentes/avisos.dart';
 
 import '../../../nucleo/componentes/dialogo_confirmar.dart';
+import '../../../nucleo/utilidades/traducciones.dart';
 
 class _Etiqueta extends StatelessWidget {
   const _Etiqueta(this.text, this.color);
@@ -62,12 +63,11 @@ class _EstadoPantallaActividadesAdmin extends State<PantallaTalleresAdmin> {
     final nuevo = !t.activo;
     final ok = await confirmarAccion(
       context,
-      titulo: nuevo ? '¿Reactivar taller?' : '¿Desactivar taller?',
+      titulo: nuevo ? '¿Reactivar taller?'.tr : '¿Desactivar taller?'.tr,
       mensaje: nuevo
-          ? '${t.nombre} volverá a estar visible para los alumnos.'
-          : '${t.nombre} dejará de mostrarse a los alumnos. '
-                'Podrás reactivarlo cuando quieras.',
-      textoConfirmar: nuevo ? 'Reactivar' : 'Desactivar',
+          ? '{0} volverá a estar visible para los alumnos.'.trp([t.nombre])
+          : '{0} dejará de mostrarse a los alumnos. Podrás reactivarlo cuando quieras.'.trp([t.nombre]),
+      textoConfirmar: nuevo ? 'Reactivar'.tr : 'Desactivar'.tr,
       icono: nuevo ? Icons.visibility_rounded : Icons.visibility_off_rounded,
     );
     if (!ok || !mounted) return;
@@ -76,23 +76,22 @@ class _EstadoPantallaActividadesAdmin extends State<PantallaTalleresAdmin> {
       nuevo,
     );
     if (!mounted) return;
-    _snack(err ?? (nuevo ? 'Taller reactivado' : 'Taller desactivado'));
+    _snack(err ?? (nuevo ? 'Taller reactivado'.tr : 'Taller desactivado'.tr));
   }
 
   Future<void> _eliminar(Taller t) async {
     final ok = await confirmarAccion(
       context,
-      titulo: '¿Eliminar taller?',
+      titulo: '¿Eliminar taller?'.tr,
       mensaje:
-          'Se eliminará ${t.nombre} con su historial. Esta acción no se '
-          'puede deshacer.',
-      textoConfirmar: 'Eliminar',
+          'Se eliminará {0} con su historial. Esta acción no se puede deshacer.'.trp([t.nombre]),
+      textoConfirmar: 'Eliminar'.tr,
       icono: Icons.delete_outline_rounded,
     );
     if (!ok || !mounted) return;
     final err = await context.read<EstadoApp>().eliminarTaller(t.id);
     if (!mounted) return;
-    _snack(err ?? 'Taller eliminado');
+    _snack(err ?? 'Taller eliminado'.tr);
   }
 
   @override
@@ -121,15 +120,15 @@ class _EstadoPantallaActividadesAdmin extends State<PantallaTalleresAdmin> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push('/admin/taller/nuevo'),
         icon: const Icon(Icons.add),
-        label: const Text('Nuevo taller'),
+        label: Text('Nuevo taller'.tr),
       ),
 
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 90),
           children: [
-            const Text(
-              'Talleres',
+            Text(
+              'Talleres'.tr,
               style: TextStyle(
                 fontSize: 26,
                 fontWeight: FontWeight.w800,
@@ -137,16 +136,16 @@ class _EstadoPantallaActividadesAdmin extends State<PantallaTalleresAdmin> {
               ),
             ),
             Text(
-              '${s.talleres.length} talleres registrados',
+              '{0} talleres registrados'.trp([s.talleres.length]),
               style: const TextStyle(color: Colors.black54, fontSize: 12),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: _search,
               onChanged: (_) => setState(() {}),
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 prefixIcon: Icon(Icons.search),
-                hintText: 'Buscar por nombre o lugar',
+                hintText: 'Buscar por nombre o lugar'.tr,
               ),
             ),
             const SizedBox(height: 10),
@@ -155,10 +154,10 @@ class _EstadoPantallaActividadesAdmin extends State<PantallaTalleresAdmin> {
               child: Row(
                 children: [
                   for (final (i, n) in [
-                    'Todas',
-                    'Activas',
-                    'Llenas',
-                    'Inactivas',
+                    'Todos'.tr,
+                    'Activos'.tr,
+                    'Llenos'.tr,
+                    'Inactivos'.tr,
                   ].indexed) ...[
                     ChoiceChip(
                       label: Text(n),
@@ -177,11 +176,11 @@ class _EstadoPantallaActividadesAdmin extends State<PantallaTalleresAdmin> {
                   child: DropdownButtonFormField<String?>(
                     initialValue: _catFiltro,
                     isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'Categoría'),
+                    decoration: InputDecoration(labelText: 'Categoría'.tr),
                     items: [
-                      const DropdownMenuItem(value: null, child: Text('Todas')),
+                      DropdownMenuItem(value: null, child: Text('Todas'.tr)),
                       for (final c in s.categorias)
-                        DropdownMenuItem(value: c.clave, child: Text(c.nombre)),
+                        DropdownMenuItem(value: c.clave, child: Text(c.nombre.tr)),
                     ],
                     onChanged: (v) => setState(() => _catFiltro = v),
                   ),
@@ -191,9 +190,9 @@ class _EstadoPantallaActividadesAdmin extends State<PantallaTalleresAdmin> {
                   child: DropdownButtonFormField<int?>(
                     initialValue: _instructorFiltro,
                     isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'Instructor'),
+                    decoration: InputDecoration(labelText: 'Instructor'.tr),
                     items: [
-                      const DropdownMenuItem(value: null, child: Text('Todos')),
+                      DropdownMenuItem(value: null, child: Text('Todos'.tr)),
                       for (final i in s.instructores)
                         DropdownMenuItem(
                           value: i.id,
@@ -210,9 +209,9 @@ class _EstadoPantallaActividadesAdmin extends State<PantallaTalleresAdmin> {
             ),
             const SizedBox(height: 12),
             if (lista.isEmpty)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(top: 30),
-                child: Center(child: Text('No hay talleres')),
+                child: Center(child: Text('No hay talleres'.tr)),
               ),
             for (final t in lista)
               Padding(
@@ -241,16 +240,16 @@ class _EstadoPantallaActividadesAdmin extends State<PantallaTalleresAdmin> {
                                 spacing: 6,
                                 children: [
                                   _Etiqueta(
-                                    t.categoria.etiqueta,
+                                    t.categoria.etiqueta.tr,
                                     ColoresApp.primary,
                                   ),
                                   _Etiqueta(
-                                    t.activo ? 'Activa' : 'Inactiva',
+                                    t.activo ? 'Activo'.tr : 'Inactivo'.tr,
                                     t.activo ? ColoresApp.teal : Colors.black45,
                                   ),
                                   if (!t.hayCupo)
-                                    const _Etiqueta(
-                                      'Cupo lleno',
+                                    _Etiqueta(
+                                      'Cupo lleno'.tr,
                                       ColoresApp.danger,
                                     ),
                                 ],
@@ -282,13 +281,13 @@ class _EstadoPantallaActividadesAdmin extends State<PantallaTalleresAdmin> {
                             }
                           },
                           itemBuilder: (_) => [
-                            const PopupMenuItem(
+                            PopupMenuItem(
                               value: 'editar',
                               child: ListTile(
                                 dense: true,
                                 contentPadding: EdgeInsets.zero,
                                 leading: Icon(Icons.edit),
-                                title: Text('Editar'),
+                                title: Text('Editar'.tr),
                               ),
                             ),
                             PopupMenuItem(
@@ -302,11 +301,11 @@ class _EstadoPantallaActividadesAdmin extends State<PantallaTalleresAdmin> {
                                       : Icons.visibility_rounded,
                                 ),
                                 title: Text(
-                                  t.activo ? 'Desactivar' : 'Reactivar',
+                                  t.activo ? 'Desactivar'.tr : 'Reactivar'.tr,
                                 ),
                               ),
                             ),
-                            const PopupMenuItem(
+                            PopupMenuItem(
                               value: 'eliminar',
                               child: ListTile(
                                 dense: true,
@@ -316,7 +315,7 @@ class _EstadoPantallaActividadesAdmin extends State<PantallaTalleresAdmin> {
                                   color: ColoresApp.danger,
                                 ),
                                 title: Text(
-                                  'Eliminar',
+                                  'Eliminar'.tr,
                                   style: TextStyle(color: ColoresApp.danger),
                                 ),
                               ),
@@ -412,12 +411,12 @@ class _EstadoPantallaFormularioActividad
           children: [
             ListTile(
               leading: const Icon(Icons.photo_camera_rounded),
-              title: const Text('Tomar una foto'),
+              title: Text('Tomar una foto'.tr),
               onTap: () => Navigator.pop(c, ImageSource.camera),
             ),
             ListTile(
               leading: const Icon(Icons.photo_library_rounded),
-              title: const Text('Elegir de la galería'),
+              title: Text('Elegir de la galería'.tr),
               onTap: () => Navigator.pop(c, ImageSource.gallery),
             ),
           ],
@@ -435,7 +434,7 @@ class _EstadoPantallaFormularioActividad
       final b = await x.readAsBytes();
       if (mounted) setState(() => _foto = b);
     } catch (_) {
-      if (mounted) _snack('No se pudo abrir la foto');
+      if (mounted) _snack('No se pudo abrir la foto'.tr);
     }
   }
 
@@ -473,11 +472,11 @@ class _EstadoPantallaFormularioActividad
   Future<void> _save() async {
     if (!_form2.currentState!.validate()) return;
     if (_dias.isEmpty) {
-      _snack('Selecciona al menos un día');
+      _snack('Selecciona al menos un día'.tr);
       return;
     }
     if (_fin.hour * 60 + _fin.minute <= _ini.hour * 60 + _ini.minute) {
-      _snack('La hora de fin debe ser mayor a la de inicio');
+      _snack('La hora de fin debe ser mayor a la de inicio'.tr);
       return;
     }
     final s = context.read<EstadoApp>();
@@ -489,9 +488,8 @@ class _EstadoPantallaFormularioActividad
     ];
     final base = _edit;
     final cupo = int.parse(_cupo.text);
-    // "Horas que otorga" ya no se usa en ningún lado: el avance de los
-    // alumnos ahora se mide por sesiones asistidas, no por horas. Se deja
-    // en 0 para que quede claro que el campo no se usa.
+    // El avance del alumno se mide en sesiones: cada día con asistencia
+    // suma 1 sesión, sin límite ni meta.
     final t = base == null
         ? Taller(
             id: s.siguienteTallerId,
@@ -500,7 +498,6 @@ class _EstadoPantallaFormularioActividad
             categoria: cat,
             lugar: _lugar.text.trim(),
             cupoMaximo: cupo,
-            horasOtorga: 0,
             activo: _activo,
             instructor: inst,
             horarios: horarios,
@@ -528,18 +525,18 @@ class _EstadoPantallaFormularioActividad
     if (cambio && _activo) {
       final c = s.conflictoHorario(t);
       if (c != null) {
-        _snack('Traslape: $c');
+        _snack('Traslape: {0}'.trp([c]));
         return;
       }
     }
 
     final ok = await confirmarAccion(
       context,
-      titulo: base == null ? '¿Crear taller?' : '¿Guardar cambios?',
+      titulo: base == null ? '¿Crear taller?'.tr : '¿Guardar cambios?'.tr,
       mensaje: base == null
-          ? 'Se publicará ${t.nombre} para que los alumnos puedan inscribirse.'
-          : 'Se actualizará ${t.nombre}.',
-      textoConfirmar: base == null ? 'Crear' : 'Guardar',
+          ? 'Se publicará {0} para que los alumnos puedan inscribirse.'.trp([t.nombre])
+          : 'Se actualizará {0}.'.trp([t.nombre]),
+      textoConfirmar: base == null ? 'Crear'.tr : 'Guardar'.tr,
       icono: Icons.event_available_rounded,
     );
     if (!ok || !mounted) return;
@@ -547,14 +544,14 @@ class _EstadoPantallaFormularioActividad
     final guardado = await s.guardarTaller(t);
     if (!mounted) return;
     if (guardado == null) {
-      _snack('No se pudo guardar el taller. Revisa la conexión.');
+      _snack('No se pudo guardar el taller. Revisa la conexión.'.tr);
       return;
     }
     final msg = ScaffoldMessenger.of(context);
     context.pop();
     msg.showSnackBar(
       avisoSnack(
-        content: Text(base == null ? 'Taller creado' : 'Cambios guardados'),
+        content: Text(base == null ? 'Taller creado'.tr : 'Cambios guardados'.tr),
       ),
     );
   }
@@ -569,7 +566,7 @@ class _EstadoPantallaFormularioActividad
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _label('Foto del taller'),
+        _label('Foto del taller'.tr),
         GestureDetector(
           onTap: _elegirFoto,
           child: Container(
@@ -587,7 +584,7 @@ class _EstadoPantallaFormularioActividad
                     ),
             ),
             child: _foto == null
-                ? const Column(
+                ? Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(
@@ -597,7 +594,7 @@ class _EstadoPantallaFormularioActividad
                       ),
                       SizedBox(height: 6),
                       Text(
-                        'Toca para agregar una foto',
+                        'Toca para agregar una foto'.tr,
                         style: TextStyle(color: ColoresApp.muted, fontSize: 12),
                       ),
                     ],
@@ -619,32 +616,32 @@ class _EstadoPantallaFormularioActividad
                   ),
           ),
         ),
-        _label('Nombre del taller'),
+        _label('Nombre del taller'.tr),
         TextFormField(
           controller: _nombre,
           textCapitalization: TextCapitalization.sentences,
           decoration: const InputDecoration(prefixIcon: Icon(Icons.star)),
           validator: (v) =>
-              (v == null || v.trim().isEmpty) ? 'Campo requerido' : null,
+              (v == null || v.trim().isEmpty) ? 'Campo requerido'.tr : null,
         ),
-        _label('Categoría'),
+        _label('Categoría'.tr),
         DropdownButtonFormField<String>(
           initialValue: _cat,
           isExpanded: true,
           decoration: const InputDecoration(prefixIcon: Icon(Icons.category)),
           items: [
             for (final c in s.categorias)
-              DropdownMenuItem(value: c.clave, child: Text(c.nombre)),
+              DropdownMenuItem(value: c.clave, child: Text(c.nombre.tr)),
           ],
           onChanged: (v) => setState(() => _cat = v),
-          validator: (v) => v == null ? 'Selecciona una categoría' : null,
+          validator: (v) => v == null ? 'Selecciona una categoría'.tr : null,
         ),
-        _label('Instructor'),
+        _label('Instructor'.tr),
         DropdownButtonFormField<int>(
           initialValue: _instId,
           isExpanded: true,
           decoration: const InputDecoration(prefixIcon: Icon(Icons.person)),
-          hint: const Text('Selecciona un instructor'),
+          hint: Text('Selecciona un instructor'.tr),
           items: [
             // los instructores desactivados ya no se pueden elegir
             for (final i in s.instructores.where(
@@ -653,19 +650,19 @@ class _EstadoPantallaFormularioActividad
               DropdownMenuItem(value: i.id, child: Text(i.nombreCompleto)),
           ],
           onChanged: (v) => setState(() => _instId = v),
-          validator: (v) => v == null ? 'Selecciona un instructor' : null,
+          validator: (v) => v == null ? 'Selecciona un instructor'.tr : null,
         ),
-        _label('Descripción'),
+        _label('Descripción'.tr),
         TextFormField(
           controller: _desc,
           maxLength: 200,
           maxLines: 4,
           decoration: const InputDecoration(),
           validator: (v) =>
-              (v == null || v.trim().isEmpty) ? 'Campo requerido' : null,
+              (v == null || v.trim().isEmpty) ? 'Campo requerido'.tr : null,
         ),
         const SizedBox(height: 12),
-        FilledButton(onPressed: _next, child: const Text('Continuar')),
+        FilledButton(onPressed: _next, child: Text('Continuar'.tr)),
       ],
     ),
   );
@@ -675,7 +672,7 @@ class _EstadoPantallaFormularioActividad
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _label('Días de la semana'),
+        _label('Días de la semana'.tr),
         Wrap(
           spacing: 8,
           children: [
@@ -688,7 +685,7 @@ class _EstadoPantallaFormularioActividad
               ),
           ],
         ),
-        _label('Horario'),
+        _label('Horario'.tr),
         Row(
           children: [
             Expanded(
@@ -699,7 +696,7 @@ class _EstadoPantallaFormularioActividad
                 ),
                 onPressed: () => _pick(true),
                 icon: const Icon(Icons.access_time, size: 18),
-                label: Text('Inicio ${_fmt(_ini)}'),
+                label: Text('Inicio {0}'.trp([_fmt(_ini)])),
               ),
             ),
             const SizedBox(width: 10),
@@ -711,36 +708,36 @@ class _EstadoPantallaFormularioActividad
                 ),
                 onPressed: () => _pick(false),
                 icon: const Icon(Icons.access_time, size: 18),
-                label: Text('Fin ${_fmt(_fin)}'),
+                label: Text('Fin {0}'.trp([_fmt(_fin)])),
               ),
             ),
           ],
         ),
-        _label('Lugar'),
+        _label('Lugar'.tr),
         TextFormField(
           controller: _lugar,
           decoration: const InputDecoration(
             prefixIcon: Icon(Icons.location_on),
           ),
           validator: (v) =>
-              (v == null || v.trim().isEmpty) ? 'Campo requerido' : null,
+              (v == null || v.trim().isEmpty) ? 'Campo requerido'.tr : null,
         ),
-        _label('Cupo máximo'),
+        _label('Cupo máximo'.tr),
         TextFormField(
           controller: _cupo,
           keyboardType: TextInputType.number,
           decoration: const InputDecoration(prefixIcon: Icon(Icons.groups)),
           validator: (v) {
             final n = int.tryParse(v ?? '');
-            if (n == null || n < 1) return 'Escribe un número válido';
+            if (n == null || n < 1) return 'Escribe un número válido'.tr;
             final ins = _edit?.inscritos ?? 0;
-            if (n < ins) return 'Ya hay $ins inscritos';
+            if (n < ins) return 'Ya hay {0} inscritos'.trp([ins]);
             return null;
           },
         ),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Activa y visible para los alumnos'),
+          title: Text('Activa y visible para los alumnos'.tr),
           value: _activo,
           onChanged: (v) => setState(() => _activo = v),
         ),
@@ -748,12 +745,12 @@ class _EstadoPantallaFormularioActividad
         FilledButton.icon(
           onPressed: _save,
           icon: const Icon(Icons.check),
-          label: const Text('Guardar taller'),
+          label: Text('Guardar taller'.tr),
         ),
         Center(
           child: TextButton(
             onPressed: () => setState(() => _step = 0),
-            child: const Text('Regresar'),
+            child: Text('Regresar'.tr),
           ),
         ),
       ],
@@ -764,7 +761,7 @@ class _EstadoPantallaFormularioActividad
   Widget build(BuildContext context) {
     final s = context.watch<EstadoApp>();
     return EstructuraSubpantalla(
-      title: _edit == null ? 'Nuevo taller' : 'Editar taller',
+      title: _edit == null ? 'Nuevo taller'.tr : 'Editar taller'.tr,
       fallback: '/admin/talleres',
       child: ListView(
         padding: const EdgeInsets.all(20),

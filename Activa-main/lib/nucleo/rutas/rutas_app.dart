@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../datos/sesion.dart';
@@ -6,6 +5,7 @@ import '../../modelos/enums.dart';
 import '../../modulos/autenticacion/pantallas/pantalla_cambiar_contrasena.dart';
 import '../../modulos/autenticacion/pantallas/pantalla_carga.dart';
 import '../../modulos/alumno/pantallas/pantallas_ayuda.dart';
+import '../../modulos/ayuda/pantalla_manual.dart';
 import '../../modulos/autenticacion/pantallas/pantalla_olvide_contrasena.dart';
 import '../../modulos/autenticacion/pantallas/pantalla_inicio_sesion.dart';
 import '../../modulos/autenticacion/pantallas/pantalla_contrasena_actualizada.dart';
@@ -195,6 +195,18 @@ final enrutadorApp = GoRouter(
       builder: (_, _) => const PantallaAvisoPrivacidad(),
     ),
     GoRoute(path: '/perfil/ayuda', builder: (_, _) => const PantallaAyuda()),
+    GoRoute(
+      path: '/perfil/manual',
+      builder: (_, _) => const PantallaManualUsuario(rol: RolManual.alumno),
+    ),
+    GoRoute(
+      path: '/instructor/manual',
+      builder: (_, _) => const PantallaManualUsuario(rol: RolManual.instructor),
+    ),
+    GoRoute(
+      path: '/admin/manual',
+      builder: (_, _) => const PantallaManualUsuario(rol: RolManual.admin),
+    ),
     GoRoute(
       path: '/perfil/editar',
       builder: (_, _) => const PantallaEditarPerfilGeneral(),

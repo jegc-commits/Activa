@@ -1,6 +1,5 @@
 import '../../../nucleo/componentes/avatar_activa.dart';
 import '../../../modelos/enums.dart';
-import '../../../datos/sesion.dart';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -13,6 +12,7 @@ import '../../../datos/estado_app.dart';
 import '../../../nucleo/componentes/avisos.dart';
 
 import '../../../nucleo/componentes/dialogo_confirmar.dart';
+import '../../../nucleo/utilidades/traducciones.dart';
 
 class PantallaPerfilInstructor extends StatelessWidget {
   const PantallaPerfilInstructor({super.key});
@@ -31,10 +31,6 @@ class PantallaPerfilInstructor extends StatelessWidget {
     trailing: const Icon(Icons.chevron_right, color: Colors.black38),
     onTap: onTap,
   );
-
-  void _soon(BuildContext c) =>
-      ScaffoldMessenger.of(c)
-          .showSnackBar(avisoSnack(content: Text('Próximamente')));
 
   @override
   Widget build(BuildContext context) {
@@ -67,7 +63,7 @@ class PantallaPerfilInstructor extends StatelessWidget {
             alignment: WrapAlignment.center,
             spacing: 8,
             children: [
-              const Chip(label: Text('Instructor')),
+              Chip(label: Text('Instructor'.tr)),
               Chip(label: Text(i.especialidad)),
             ],
           ),
@@ -81,42 +77,48 @@ class PantallaPerfilInstructor extends StatelessWidget {
                   _item(
                     context,
                     Icons.groups,
-                    'Mis grupos',
+                    'Mis grupos'.tr,
                     () => context.push('/instructor/mis-grupos'),
                   ),
                   _item(
                     context,
                     Icons.check_circle,
-                    'Historial de asistencia',
+                    'Historial de asistencia'.tr,
                     () => context.push('/instructor/historial'),
                   ),
                   _item(
                     context,
                     Icons.notifications,
-                    'Mis avisos publicados',
+                    'Mis avisos publicados'.tr,
                     () => context.push('/instructor/mis-avisos'),                  ),
                   _item(
                     context,
                     Icons.forum_rounded,
-                    'Chats grupales',
+                    'Chats grupales'.tr,
                     () => context.push('/chats'),
                   ),
                   _item(
                     context,
                     Icons.mark_email_unread_rounded,
-                    'Solicitudes al administrador',
+                    'Solicitudes al administrador'.tr,
                     () => context.push('/instructor/solicitudes'),
                   ),
                   _item(
                     context,
                     Icons.edit,
-                    'Editar perfil',
+                    'Editar perfil'.tr,
                     () => context.push('/perfil/editar'),
                   ),
                   _item(
                     context,
+                    Icons.menu_book_rounded,
+                    'Manual de usuario'.tr,
+                    () => context.push('/instructor/manual'),
+                  ),
+                  _item(
+                    context,
                     Icons.settings,
-                    'Configuración',
+                    'Configuración'.tr,
                     () => context.push('/perfil/configuracion'),
                   ),
                 ],
@@ -125,8 +127,8 @@ class PantallaPerfilInstructor extends StatelessWidget {
           ),
           TextButton(
             onPressed: () => cerrarSesionConfirmando(context),
-            child: const Text(
-              'Cerrar sesión',
+            child: Text(
+              'Cerrar sesión'.tr,
               style: TextStyle(color: ColoresApp.danger),
             ),
           ),

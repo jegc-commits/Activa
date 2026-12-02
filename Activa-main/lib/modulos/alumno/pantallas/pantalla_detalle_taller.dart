@@ -15,6 +15,7 @@ import '../../../nucleo/servicios/sonidos.dart';
 import '../../../nucleo/componentes/dialogo_confirmar.dart';
 import '../../../nucleo/servicios/documentos.dart';
 import '../../../nucleo/utilidades/textos.dart';
+import '../../../nucleo/utilidades/traducciones.dart';
 
 class PantallaDetalleTaller extends StatelessWidget {
   const PantallaDetalleTaller({super.key, required this.tallerId});
@@ -31,22 +32,30 @@ class PantallaDetalleTaller extends StatelessWidget {
 
   Future<void> _baja(BuildContext context, Taller t) async {
     final s = context.read<EstadoApp>();
+    if (!s.bajasPermitidas) {
+      _snack(context, 'Las bajas están cerradas por el momento'.tr);
+      return;
+    }
     final ins = s.misInscripciones.firstWhere((i) => i.taller.id == t.id);
     final ok = await confirmarAccion(
       context,
-      titulo: '¿Darte de baja?',
-      mensaje: 'Dejarás de pertenecer a ${t.nombre} y se liberará tu lugar.',
-      textoConfirmar: 'Darme de baja',
+      titulo: '¿Darte de baja?'.tr,
+      mensaje: 'Dejarás de pertenecer a {0} y se liberará tu lugar.'.trp([t.nombre]),
+      textoConfirmar: 'Darme de baja'.tr,
       icono: Icons.exit_to_app_rounded,
       peligro: true,
     );
     if (!ok || !context.mounted) return;
     s.cancelar(ins.folio);
     Sonidos.reproducir(Sonido.exito);
-    _snack(context, 'Te diste de baja de ${t.nombre}', tipo: TipoToast.exito);
+    _snack(context, 'Te diste de baja de {0}'.trp([t.nombre]), tipo: TipoToast.exito);
   }
 
   Future<void> _confirm(BuildContext context, Taller t) async {
+    if (!context.read<EstadoApp>().inscripcionesAbiertas) {
+      _snack(context, 'Las inscripciones están cerradas por el momento'.tr);
+      return;
+    }
     final ok = await showModalBottomSheet<bool>(
       context: context,
       backgroundColor: Colors.white,
@@ -65,13 +74,13 @@ class PantallaDetalleTaller extends StatelessWidget {
               child: Icon(Icons.calendar_today, color: ColoresApp.primary),
             ),
             const SizedBox(height: 16),
-            const Text(
-              '¿Confirmar inscripción?',
+            Text(
+              '¿Confirmar inscripción?'.tr,
               style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 6),
             Text(
-              'Estás por inscribirte a ${t.nombre}, ${t.horarioTexto.replaceAll(' | ', ' de ')} en ${t.lugar}.',
+              'Estás por inscribirte a {0}, {1} en {2}.'.trp([t.nombre, t.horarioTexto.replaceAll(' | ', ' de '), t.lugar]),
               style: const TextStyle(color: Colors.black54),
             ),
             const SizedBox(height: 20),
@@ -84,14 +93,14 @@ class PantallaDetalleTaller extends StatelessWidget {
                       shape: const StadiumBorder(),
                     ),
                     onPressed: () => Navigator.pop(sheetCtx, false),
-                    child: const Text('Cancelar'),
+                    child: Text('Cancelar'.tr),
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: FilledButton(
                     onPressed: () => Navigator.pop(sheetCtx, true),
-                    child: const Text('Confirmar'),
+                    child: Text('Confirmar'.tr),
                   ),
                 ),
               ],
@@ -106,7 +115,7 @@ class PantallaDetalleTaller extends StatelessWidget {
 
     final ins = context.read<EstadoApp>().inscribir(t);
     if (ins == null) {
-      _snack(context, 'No fue posible inscribirte');
+      _snack(context, 'No fue posible inscribirte'.tr);
       return;
     }
     Sonidos.reproducir(Sonido.exito);
@@ -164,7 +173,7 @@ class PantallaDetalleTaller extends StatelessWidget {
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Text(
-                          t.categoria.etiqueta,
+                          t.categoria.etiqueta.tr,
                           style: const TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
@@ -185,7 +194,7 @@ class PantallaDetalleTaller extends StatelessWidget {
                   _FilaInfo(
                     Icons.groups,
                     context.tr('detalle.cupo'),
-                    '${t.inscritos} de ${t.cupoMaximo} lugares ocupados',
+                    '{0} de {1} lugares ocupados'.trp([t.inscritos, t.cupoMaximo]),
                   ),
                   Padding(
                     padding: const EdgeInsets.only(left: 56, bottom: 8),
@@ -270,7 +279,7 @@ class PantallaDetalleTaller extends StatelessWidget {
                     FilledButton(
                       onPressed: t.hayCupo ? () => _confirm(context, t) : null,
                       child: Text(
-                        t.hayCupo ? context.tr('detalle.inscribirme') : 'Sin cupo disponible',
+                        t.hayCupo ? context.tr('detalle.inscribirme') : 'Sin cupo disponible'.tr,
                       ),
                     ),
 
@@ -279,15 +288,15 @@ class PantallaDetalleTaller extends StatelessWidget {
                     children: [
                       _BotonAccion(
                         Icons.calendar_today,
-                        'Agregar al calendario',
+                        'Agregar al calendario'.tr,
                         () async {
                           final ok = await Documentos.agregarAlCalendario(t);
                           if (context.mounted) {
                             _snack(
                               context,
                               ok
-                                  ? 'Abriendo tu calendario'
-                                  : 'No se pudo abrir el calendario',
+                                  ? 'Abriendo tu calendario'.tr
+                                  : 'No se pudo abrir el calendario'.tr,
                               tipo: ok ? TipoToast.info : TipoToast.error,
                             );
                           }
@@ -296,18 +305,18 @@ class PantallaDetalleTaller extends StatelessWidget {
                       const SizedBox(width: 8),
                       _BotonAccion(
                         Icons.location_on,
-                        'Ver ubicación',
+                        'Ver ubicación'.tr,
                         () async {
                           final ok = await Documentos.verUbicacion(t);
                           if (!ok && context.mounted) {
-                            _snack(context, 'No se pudo abrir el mapa');
+                            _snack(context, 'No se pudo abrir el mapa'.tr);
                           }
                         },
                       ),
                       const SizedBox(width: 8),
                       _BotonAccion(
                         Icons.share,
-                        'Compartir',
+                        'Compartir'.tr,
                         () => Documentos.compartir(context, t),
                       ),
                     ],

@@ -23,6 +23,7 @@ import '../../nucleo/componentes/boton_activa.dart';
 import '../../nucleo/componentes/dialogo_confirmar.dart';
 import '../../nucleo/componentes/estructura_subpantalla.dart';
 import '../../nucleo/tema/tema_app.dart';
+import '../../nucleo/utilidades/traducciones.dart';
 
 // un filtro = nombre + matriz de color (20 numeros)
 class _Filtro {
@@ -59,39 +60,39 @@ List<double> _saturacion(double s) {
 }
 
 final _filtros = <_Filtro>[
-  const _Filtro('Original', [
+  _Filtro('Original'.tr, [
     1, 0, 0, 0, 0,
     0, 1, 0, 0, 0,
     0, 0, 1, 0, 0,
     0, 0, 0, 1, 0,
   ]),
-  _Filtro('Vívido', _saturacion(1.6)),
+  _Filtro('Vívido'.tr, _saturacion(1.6)),
   _Filtro('B y N', _saturacion(0)),
-  const _Filtro('Sepia', [
+  _Filtro('Sepia'.tr, [
     0.393, 0.769, 0.189, 0, 0,
     0.349, 0.686, 0.168, 0, 0,
     0.272, 0.534, 0.131, 0, 0,
     0, 0, 0, 1, 0,
   ]),
-  const _Filtro('Frío', [
+  _Filtro('Frío'.tr, [
     0.9, 0, 0, 0, 0,
     0, 1, 0, 0, 0,
     0, 0, 1.15, 0, 10,
     0, 0, 0, 1, 0,
   ]),
-  const _Filtro('Cálido', [
+  _Filtro('Cálido'.tr, [
     1.1, 0, 0, 0, 10,
     0, 1, 0, 0, 0,
     0, 0, 0.88, 0, 0,
     0, 0, 0, 1, 0,
   ]),
-  const _Filtro('Suave', [
+  _Filtro('Suave'.tr, [
     0.82, 0, 0, 0, 28,
     0, 0.82, 0, 0, 28,
     0, 0, 0.82, 0, 28,
     0, 0, 0, 1, 0,
   ]),
-  const _Filtro('Contraste', [
+  _Filtro('Contraste'.tr, [
     1.3, 0, 0, 0, -38,
     0, 1.3, 0, 0, -38,
     0, 0, 1.3, 0, -38,
@@ -154,8 +155,8 @@ class _EstadoPantallaEditarFoto extends State<PantallaEditarFoto> {
         avisoSnack(
           content: Text(
             fuente == ImageSource.camera
-                ? 'No se pudo abrir la cámara. Revisa los permisos'
-                : 'No se pudo abrir la foto',
+                ? 'No se pudo abrir la cámara. Revisa los permisos'.tr
+                : 'No se pudo abrir la foto'.tr,
           ),
         ),
       );
@@ -206,9 +207,9 @@ class _EstadoPantallaEditarFoto extends State<PantallaEditarFoto> {
   Future<void> _guardar() async {
     final ok = await confirmarAccion(
       context,
-      titulo: '¿Guardar nueva foto?',
-      mensaje: 'Tu foto de perfil se actualizará en toda la app.',
-      textoConfirmar: 'Guardar',
+      titulo: '¿Guardar nueva foto?'.tr,
+      mensaje: 'Tu foto de perfil se actualizará en toda la app.'.tr,
+      textoConfirmar: 'Guardar'.tr,
       icono: Icons.photo_camera_rounded,
     );
     if (!ok || !mounted) return;
@@ -218,7 +219,7 @@ class _EstadoPantallaEditarFoto extends State<PantallaEditarFoto> {
           _clave.currentContext!.findRenderObject() as RenderRepaintBoundary;
       final img = await caja.toImage(pixelRatio: 2.5);
       final datos = await img.toByteData(format: ui.ImageByteFormat.png);
-      if (datos == null) throw Exception('sin datos');
+      if (datos == null) throw Exception('sin datos'.tr);
       if (!mounted) return;
 
       final messenger = ScaffoldMessenger.of(context);
@@ -228,13 +229,13 @@ class _EstadoPantallaEditarFoto extends State<PantallaEditarFoto> {
       );
       context.pop();
       messenger.showSnackBar(
-        avisoSnack(content: const Text('Foto de perfil actualizada')),
+        avisoSnack(content: Text('Foto de perfil actualizada'.tr)),
       );
     } catch (_) {
       if (!mounted) return;
       setState(() => _guardando = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        avisoSnack(content: const Text('No se pudo guardar la foto')),
+        avisoSnack(content: Text('No se pudo guardar la foto'.tr)),
       );
     }
   }
@@ -261,8 +262,8 @@ class _EstadoPantallaEditarFoto extends State<PantallaEditarFoto> {
           ),
         ),
         const SizedBox(height: 20),
-        const Text(
-          'Tu foto de perfil',
+        Text(
+          'Tu foto de perfil'.tr,
           textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: 22,
@@ -271,20 +272,20 @@ class _EstadoPantallaEditarFoto extends State<PantallaEditarFoto> {
           ),
         ),
         const SizedBox(height: 6),
-        const Text(
-          'Elige una foto, recórtala y ponle el filtro que más te guste.',
+        Text(
+          'Elige una foto, recórtala y ponle el filtro que más te guste.'.tr,
           textAlign: TextAlign.center,
           style: TextStyle(color: ColoresApp.muted),
         ),
         const SizedBox(height: 28),
         BotonActiva(
-          etiqueta: 'Elegir de la galería',
+          etiqueta: 'Elegir de la galería'.tr,
           icono: Icons.photo_library_rounded,
           alPresionar: () => _elegir(ImageSource.gallery),
         ),
         const SizedBox(height: 14),
         BotonActiva(
-          etiqueta: 'Tomar una foto',
+          etiqueta: 'Tomar una foto'.tr,
           icono: Icons.photo_camera_rounded,
           variante: VarianteBoton.contorno,
           alPresionar: () => _elegir(ImageSource.camera),
@@ -292,15 +293,15 @@ class _EstadoPantallaEditarFoto extends State<PantallaEditarFoto> {
         if (tiene) ...[
           const SizedBox(height: 14),
           BotonActiva(
-            etiqueta: 'Quitar foto actual',
+            etiqueta: 'Quitar foto actual'.tr,
             icono: Icons.delete_outline_rounded,
             variante: VarianteBoton.contorno,
             alPresionar: () async {
               final ok = await confirmarAccion(
                 context,
-                titulo: '¿Quitar tu foto?',
-                mensaje: 'Se mostrarán tus iniciales en lugar de la foto.',
-                textoConfirmar: 'Quitar',
+                titulo: '¿Quitar tu foto?'.tr,
+                mensaje: 'Se mostrarán tus iniciales en lugar de la foto.'.tr,
+                textoConfirmar: 'Quitar'.tr,
                 icono: Icons.delete_outline_rounded,
                 peligro: true,
               );
@@ -308,7 +309,7 @@ class _EstadoPantallaEditarFoto extends State<PantallaEditarFoto> {
               context.read<EstadoSesion>().quitarFoto(_rol);
               ScaffoldMessenger.of(context).showSnackBar(
                 avisoSnack(
-                  content: const Text('Foto eliminada, cambios guardados'),
+                  content: Text('Foto eliminada, cambios guardados'.tr),
                 ),
               );
             },
@@ -325,8 +326,8 @@ class _EstadoPantallaEditarFoto extends State<PantallaEditarFoto> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(24, 8, 24, 28),
       children: [
-        const Text(
-          'Mueve y pellizca para recortar',
+        Text(
+          'Mueve y pellizca para recortar'.tr,
           textAlign: TextAlign.center,
           style: TextStyle(color: ColoresApp.muted),
         ),
@@ -458,7 +459,7 @@ class _EstadoPantallaEditarFoto extends State<PantallaEditarFoto> {
           children: [
             Expanded(
               child: BotonActiva(
-                etiqueta: 'Girar',
+                etiqueta: 'Girar'.tr,
                 icono: Icons.rotate_right_rounded,
                 variante: VarianteBoton.contorno,
                 alPresionar: _girar,
@@ -467,7 +468,7 @@ class _EstadoPantallaEditarFoto extends State<PantallaEditarFoto> {
             const SizedBox(width: 12),
             Expanded(
               child: BotonActiva(
-                etiqueta: 'Otra foto',
+                etiqueta: 'Otra foto'.tr,
                 icono: Icons.image_outlined,
                 variante: VarianteBoton.contorno,
                 alPresionar: () => setState(() => _bytes = null),
@@ -477,7 +478,7 @@ class _EstadoPantallaEditarFoto extends State<PantallaEditarFoto> {
         ),
         const SizedBox(height: 14),
         BotonActiva(
-          etiqueta: 'Guardar foto',
+          etiqueta: 'Guardar foto'.tr,
           icono: Icons.check_rounded,
           cargando: _guardando,
           alPresionar: _guardar,
@@ -489,7 +490,7 @@ class _EstadoPantallaEditarFoto extends State<PantallaEditarFoto> {
   @override
   Widget build(BuildContext context) {
     return EstructuraSubpantalla(
-      title: 'Foto de perfil',
+      title: 'Foto de perfil'.tr,
       fallback: '/alumno',
       // cambia entre los 2 pasos con un fundido
       child: AnimatedSwitcher(

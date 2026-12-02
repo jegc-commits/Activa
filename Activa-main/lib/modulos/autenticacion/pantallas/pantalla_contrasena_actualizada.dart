@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../nucleo/tema/tema_app.dart';
+import '../../../nucleo/utilidades/traducciones.dart';
 
 class PantallaContrasenaActualizada extends StatelessWidget {
   const PantallaContrasenaActualizada({super.key});
@@ -35,8 +36,8 @@ class PantallaContrasenaActualizada extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 24),
-              const Text(
-                '¡Contraseña actualizada!',
+              Text(
+                '¡Contraseña actualizada!'.tr,
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.w800,
@@ -44,8 +45,8 @@ class PantallaContrasenaActualizada extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
-                'Ya puedes iniciar sesión con tu nueva contraseña.',
+              Text(
+                'Ya puedes iniciar sesión con tu nueva contraseña.'.tr,
                 textAlign: TextAlign.center,
                 style: TextStyle(color: Colors.black54),
               ),
@@ -56,13 +57,13 @@ class PantallaContrasenaActualizada extends StatelessWidget {
                   color: ColoresApp.teal.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: const Row(
+                child: Row(
                   children: [
                     Icon(Icons.verified_user, color: ColoresApp.teal),
                     SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'Por seguridad, cerramos tus sesiones abiertas en otros dispositivos.',
+                        'Por seguridad, cerramos tus sesiones abiertas en otros dispositivos.'.tr,
                         style: TextStyle(fontSize: 12),
                       ),
                     ),
@@ -72,7 +73,7 @@ class PantallaContrasenaActualizada extends StatelessWidget {
               const Spacer(),
               FilledButton(
                 onPressed: () => context.go('/inicio-sesion'),
-                child: const Text('Iniciar sesión'),
+                child: Text('Iniciar sesión'.tr),
               ),
             ],
           ),

@@ -10,6 +10,7 @@ import '../../../nucleo/tema/tema_app.dart';
 import '../../../datos/estado_app.dart';
 import '../../../modelos/taller.dart';
 import 'miniatura_taller.dart';
+import '../../../nucleo/utilidades/traducciones.dart';
 
 // texto con puntito de color: "5 lugares disponibles" o "Cupo lleno"
 class EtiquetaCupo extends StatelessWidget {
@@ -33,8 +34,8 @@ class EtiquetaCupo extends StatelessWidget {
         Flexible(
           child: Text(
             ok
-                ? '$n ${n == 1 ? 'lugar disponible' : 'lugares disponibles'}'
-                : 'Cupo lleno',
+                ? (n == 1 ? '1 lugar disponible'.tr : '{0} lugares disponibles'.trp([n]))
+                : 'Cupo lleno'.tr,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: color,
@@ -165,7 +166,7 @@ class TarjetaTaller extends StatelessWidget {
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Text(
-                        taller.categoria.etiqueta,
+                        taller.categoria.etiqueta.tr,
                         style: TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.w700,

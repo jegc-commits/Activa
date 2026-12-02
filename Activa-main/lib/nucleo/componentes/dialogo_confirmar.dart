@@ -4,14 +4,15 @@ import 'package:provider/provider.dart';
 
 import '../../datos/sesion.dart';
 import '../tema/tema_app.dart';
+import '../utilidades/traducciones.dart';
 
 /// Muestra la ventanita y devuelve true si la persona confirmó.
 Future<bool> confirmarAccion(
   BuildContext context, {
   required String titulo,
   required String mensaje,
-  String textoConfirmar = 'Confirmar',
-  String textoCancelar = 'Cancelar',
+  String? textoConfirmar,
+  String? textoCancelar,
   IconData icono = Icons.help_outline_rounded,
   bool peligro = false,
 }) async {
@@ -49,7 +50,7 @@ Future<bool> confirmarAccion(
             shape: const StadiumBorder(),
           ),
           onPressed: () => Navigator.pop(dialogCtx, false),
-          child: Text(textoCancelar),
+          child: Text(textoCancelar ?? 'Cancelar'.tr),
         ),
         FilledButton(
           style: FilledButton.styleFrom(
@@ -58,7 +59,7 @@ Future<bool> confirmarAccion(
             backgroundColor: color,
           ),
           onPressed: () => Navigator.pop(dialogCtx, true),
-          child: Text(textoConfirmar),
+          child: Text(textoConfirmar ?? 'Confirmar'.tr),
         ),
       ],
     ),
@@ -70,9 +71,9 @@ Future<bool> confirmarAccion(
 Future<void> cerrarSesionConfirmando(BuildContext context) async {
   final ok = await confirmarAccion(
     context,
-    titulo: '¿Cerrar sesión?',
-    mensaje: 'Tendrás que iniciar sesión otra vez para entrar a ACTIVA.',
-    textoConfirmar: 'Cerrar sesión',
+    titulo: '¿Cerrar sesión?'.tr,
+    mensaje: 'Tendrás que iniciar sesión otra vez para entrar a ACTIVA.'.tr,
+    textoConfirmar: 'Cerrar sesión'.tr,
     icono: Icons.logout_rounded,
     peligro: true,
   );

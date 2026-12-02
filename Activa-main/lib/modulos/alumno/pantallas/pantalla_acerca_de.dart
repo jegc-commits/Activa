@@ -4,6 +4,7 @@ import '../../../nucleo/componentes/estructura_subpantalla.dart';
 import '../../../nucleo/componentes/tarjeta_app.dart';
 import '../../../nucleo/tema/tema_app.dart';
 import '../../../nucleo/utilidades/textos.dart';
+import '../../../nucleo/utilidades/traducciones.dart';
 
 // Agrega aquí a tu equipo
 const _equipo = ['García Calvillo José Emmanuel', 'Rodríguez Bárcenas María Guadalupe'];
@@ -36,9 +37,9 @@ class PantallaAcercaDe extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const letras = [
-      ('A', 'Activación'), ('C', 'de Clubes'), ('T', 'y Talleres'),
-      ('I', 'Institucionales'), ('V', 'para la Vida'), ('A', 'Académica'),
+    final letras = [
+      ('A', 'Activación'.tr), ('C', 'de Clubes'.tr), ('T', 'y Talleres'.tr),
+      ('I', 'Institucionales'.tr), ('V', 'para la Vida'.tr), ('A', 'Académica'.tr),
     ];
     return EstructuraSubpantalla(
       title: context.tr('config.acerca'),
@@ -64,17 +65,14 @@ class PantallaAcercaDe extends StatelessWidget {
             child: Text('ACTIVA',
                 style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: ColoresApp.navy)),
           ),
-          const Center(
-            child: Text('Versión 1.0.0', style: TextStyle(color: ColoresApp.muted, fontSize: 12)),
+          Center(
+            child: Text('Versión 1.0.0'.tr, style: TextStyle(color: ColoresApp.muted, fontSize: 12)),
           ),
           const SizedBox(height: 20),
-          _bloque(Icons.info_outline_rounded, '¿De qué trata?', _texto(
-            'ACTIVA es una aplicación móvil que digitaliza la inscripción y el seguimiento '
-            'de las actividades paraescolares y extracurriculares (talleres, clubes y deportes). '
-            'Reúne a alumnos, instructores y coordinación en un solo lugar: inscripción con folio y QR, '
-            'control de asistencia y horas, avisos, chats grupales, encuestas y reportes.',
+          _bloque(Icons.info_outline_rounded, '¿De qué trata?'.tr, _texto(
+            'ACTIVA es una aplicación móvil que digitaliza la inscripción y el seguimiento de las actividades paraescolares y extracurriculares (talleres, clubes y deportes). Reúne a alumnos, instructores y coordinación en un solo lugar: inscripción con folio y QR, control de asistencia por sesiones, avisos, chats grupales, encuestas y reportes.'.tr,
           )),
-          _bloque(Icons.abc_rounded, 'Qué significa ACTIVA', Column(
+          _bloque(Icons.abc_rounded, 'Qué significa ACTIVA'.tr, Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               for (final (l, p) in letras)
@@ -92,19 +90,17 @@ class PantallaAcercaDe extends StatelessWidget {
                 ),
             ],
           )),
-          _bloque(Icons.groups_rounded, 'Qué puede hacer cada rol', _texto(
-            'Alumno: explorar, inscribirse, darse de baja, ver sus horas y descargar comprobantes.\n'
-            'Instructor: pasar lista, publicar avisos, chatear con su grupo y enviar solicitudes.\n'
-            'Administrador: gestionar actividades e instructores, atender solicitudes y exportar reportes.',
+          _bloque(Icons.groups_rounded, 'Qué puede hacer cada rol'.tr, _texto(
+            'Alumno: explorar, inscribirse, darse de baja, ver sus sesiones y descargar comprobantes.\nInstructor: pasar lista, publicar avisos, chatear con su grupo y enviar solicitudes.\nAdministrador: gestionar actividades e instructores, atender solicitudes y exportar reportes.'.tr,
           )),
-          _bloque(Icons.code_rounded, 'Tecnología', _texto('Aplicación móvil desarrollada con Flutter y Dart.')),
-          _bloque(Icons.school_rounded, 'Equipo de desarrollo', Column(
+          _bloque(Icons.code_rounded, 'Tecnología'.tr, _texto('Aplicación móvil desarrollada con Flutter y Dart.'.tr)),
+          _bloque(Icons.school_rounded, 'Equipo de desarrollo'.tr, Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [for (final n in _equipo) _texto('• $n')],
           )),
           const SizedBox(height: 4),
-          const Center(
-            child: Text('© 2026 ACTIVA · Aplicación móvil',
+          Center(
+            child: Text('© 2026 ACTIVA · Aplicación móvil'.tr,
                 style: TextStyle(color: Colors.black38, fontSize: 11)),
           ),
         ],

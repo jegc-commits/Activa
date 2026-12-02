@@ -14,6 +14,7 @@ import '../../nucleo/componentes/dialogo_confirmar.dart';
 import '../../nucleo/tema/tema_app.dart';
 import '../../nucleo/utilidades/formateadores.dart';
 import '../../nucleo/utilidades/validadores.dart';
+import '../../nucleo/utilidades/traducciones.dart';
 
 class PantallaEditarPerfilGeneral extends StatefulWidget {
   const PantallaEditarPerfilGeneral({super.key});
@@ -44,9 +45,9 @@ class _EstadoEditarPerfilGeneral extends State<PantallaEditarPerfilGeneral> {
     if (!_form.currentState!.validate()) return;
     final ok = await confirmarAccion(
       context,
-      titulo: '¿Guardar cambios?',
-      mensaje: 'Se actualizarán tus datos de perfil.',
-      textoConfirmar: 'Guardar',
+      titulo: '¿Guardar cambios?'.tr,
+      mensaje: 'Se actualizarán tus datos de perfil.'.tr,
+      textoConfirmar: 'Guardar'.tr,
       icono: Icons.save_rounded,
     );
     if (!ok || !mounted) return;
@@ -56,7 +57,7 @@ class _EstadoEditarPerfilGeneral extends State<PantallaEditarPerfilGeneral> {
     context.read<EstadoSesion>().cambiarUsuario(_rol, _usuario.text);
     final m = ScaffoldMessenger.of(context);
     context.pop();
-    m.showSnackBar(avisoSnack(content: const Text('Perfil actualizado')));
+    m.showSnackBar(avisoSnack(content: Text('Perfil actualizado'.tr)));
   }
 
   // hoja: tomar foto (abre la cámara directo) / galería / quitar
@@ -81,18 +82,18 @@ class _EstadoEditarPerfilGeneral extends State<PantallaEditarPerfilGeneral> {
           const SizedBox(height: 8),
           ListTile(
             leading: const Icon(Icons.photo_camera_rounded, color: ColoresApp.primary),
-            title: const Text('Tomar una foto'),
+            title: Text('Tomar una foto'.tr),
             onTap: () => Navigator.pop(c, 'camara'),
           ),
           ListTile(
             leading: const Icon(Icons.photo_library_rounded, color: ColoresApp.primary),
-            title: const Text('Elegir de la galería'),
+            title: Text('Elegir de la galería'.tr),
             onTap: () => Navigator.pop(c, 'galeria'),
           ),
           if (tiene)
             ListTile(
               leading: const Icon(Icons.delete_outline_rounded, color: ColoresApp.danger),
-              title: const Text('Quitar foto actual'),
+              title: Text('Quitar foto actual'.tr),
               onTap: () => Navigator.pop(c, 'quitar'),
             ),
           const SizedBox(height: 8),
@@ -103,9 +104,9 @@ class _EstadoEditarPerfilGeneral extends State<PantallaEditarPerfilGeneral> {
     if (r == 'quitar') {
       final ok = await confirmarAccion(
         context,
-        titulo: '¿Quitar tu foto?',
-        mensaje: 'Se mostrarán tus iniciales en lugar de la foto.',
-        textoConfirmar: 'Quitar',
+        titulo: '¿Quitar tu foto?'.tr,
+        mensaje: 'Se mostrarán tus iniciales en lugar de la foto.'.tr,
+        textoConfirmar: 'Quitar'.tr,
         icono: Icons.delete_outline_rounded,
         peligro: true,
       );
@@ -137,7 +138,7 @@ class _EstadoEditarPerfilGeneral extends State<PantallaEditarPerfilGeneral> {
     };
 
     return EstructuraSubpantalla(
-      title: 'Editar perfil',
+      title: 'Editar perfil'.tr,
       fallback: EstadoSesion.rutaDe(_rol),
       child: Form(
         key: _form,
@@ -165,11 +166,11 @@ class _EstadoEditarPerfilGeneral extends State<PantallaEditarPerfilGeneral> {
               ),
             ),
             Center(
-              child: TextButton(onPressed: _menuFoto, child: const Text('Cambiar foto')),
+              child: TextButton(onPressed: _menuFoto, child: Text('Cambiar foto'.tr)),
             ),
 
             if (_rol == Rol.alumno) ...[
-              _etiqueta('Nombre completo'),
+              _etiqueta('Nombre completo'.tr),
               TextFormField(
                 controller: _nombre,
                 textCapitalization: TextCapitalization.words,
@@ -179,7 +180,7 @@ class _EstadoEditarPerfilGeneral extends State<PantallaEditarPerfilGeneral> {
               ),
             ],
 
-            _etiqueta('Nombre de usuario'),
+            _etiqueta('Nombre de usuario'.tr),
             TextFormField(
               controller: _usuario,
               autocorrect: false,
@@ -187,25 +188,25 @@ class _EstadoEditarPerfilGeneral extends State<PantallaEditarPerfilGeneral> {
                 FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9_]')),
                 LengthLimitingTextInputFormatter(20),
               ],
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 prefixIcon: Icon(Icons.alternate_email_rounded),
-                helperText: 'Letras minúsculas, números y _. También sirve para iniciar sesión.',
+                helperText: 'Letras minúsculas, números y _. También sirve para iniciar sesión.'.tr,
                 helperMaxLines: 2,
               ),
               validator: (v) {
                 final e = validarUsuario(v);
                 if (e != null) return e;
                 if (!context.read<EstadoSesion>().usuarioDisponible(v!, _rol)) {
-                  return 'Ese usuario ya está en uso';
+                  return 'Ese usuario ya está en uso'.tr;
                 }
                 return null;
               },
             ),
 
             if (_rol == Rol.alumno) ...[
-              _etiqueta('Correo institucional'),
+              _etiqueta('Correo institucional'.tr),
               _bloqueado(Icons.email, a.correo),
-              _etiqueta('Teléfono'),
+              _etiqueta('Teléfono'.tr),
               TextFormField(
                 controller: _tel,
                 keyboardType: TextInputType.phone,
@@ -214,37 +215,37 @@ class _EstadoEditarPerfilGeneral extends State<PantallaEditarPerfilGeneral> {
                   LengthLimitingTextInputFormatter(10),
                 ],
                 decoration: const InputDecoration(prefixIcon: Icon(Icons.phone)),
-                validator: (v) => (v ?? '').length == 10 ? null : 'Escribe 10 dígitos',
+                validator: (v) => (v ?? '').length == 10 ? null : 'Escribe 10 dígitos'.tr,
               ),
-              _etiqueta('Matrícula'),
+              _etiqueta('Matrícula'.tr),
               _bloqueado(Icons.school, a.numeroControl),
-              _etiqueta('Grupo'),
+              _etiqueta('Grupo'.tr),
               _bloqueado(Icons.groups, a.grupo),
             ],
 
             if (_rol == Rol.instructor) ...[
-              _etiqueta('Nombre completo'),
+              _etiqueta('Nombre completo'.tr),
               _bloqueado(Icons.person, i.nombreCompleto),
-              _etiqueta('Correo institucional'),
+              _etiqueta('Correo institucional'.tr),
               _bloqueado(Icons.email, i.correo),
-              _etiqueta('Especialidad'),
+              _etiqueta('Especialidad'.tr),
               _bloqueado(Icons.sports_volleyball, i.especialidad),
               const SizedBox(height: 12),
-              const Text('Tus datos personales los actualiza la coordinación de paraescolares.',
+              Text('Tus datos personales los actualiza la coordinación de paraescolares.'.tr,
                   style: TextStyle(color: ColoresApp.muted, fontSize: 12)),
             ],
 
             if (_rol == Rol.admin) ...[
-              _etiqueta('Área'),
-              _bloqueado(Icons.apartment, 'Coordinación de Talleres y Clubes'),
-              _etiqueta('Correo institucional'),
+              _etiqueta('Área'.tr),
+              _bloqueado(Icons.apartment, 'Coordinación de Talleres y Clubes'.tr),
+              _etiqueta('Correo institucional'.tr),
               _bloqueado(Icons.email, ad.correo),
-              _etiqueta('Cargo'),
+              _etiqueta('Cargo'.tr),
               _bloqueado(Icons.badge, ad.cargo),
             ],
 
             const SizedBox(height: 28),
-            BotonActiva(etiqueta: 'Guardar cambios', alPresionar: _guardar),
+            BotonActiva(etiqueta: 'Guardar cambios'.tr, alPresionar: _guardar),
           ],
         ),
       ),

@@ -14,6 +14,7 @@ import '../../../nucleo/componentes/avisos.dart';
 import '../../../nucleo/componentes/estructura_autenticacion.dart';
 import '../../../nucleo/tema/tema_app.dart';
 import '../../../nucleo/utilidades/reglas_contrasena.dart';
+import '../../../nucleo/utilidades/traducciones.dart';
 
 class PantallaCambiarContrasena extends StatefulWidget {
   const PantallaCambiarContrasena({super.key});
@@ -64,13 +65,13 @@ class _EstadoPantallaCambiarContrasena extends State<PantallaCambiarContrasena> 
 
     if (cuenta == null) {
       mensajes.showSnackBar(
-        avisoSnack(content: const Text('Error: no se pudo guardar la contraseña')),
+        avisoSnack(content: Text('Error: no se pudo guardar la contraseña'.tr)),
       );
       return;
     }
 
     mensajes.showSnackBar(
-      avisoSnack(content: const Text('Contraseña actualizada. ¡Bienvenido a ACTIVA!')),
+      avisoSnack(content: Text('Contraseña actualizada. ¡Bienvenido a ACTIVA!'.tr)),
     );
     context.go(EstadoSesion.rutaDe(cuenta.rol));
   }
@@ -79,16 +80,16 @@ class _EstadoPantallaCambiarContrasena extends State<PantallaCambiarContrasena> 
   Widget build(BuildContext context) {
     final reglas = ReglasContrasena(_pass.text);
     return EstructuraAutenticacion(
-      title: 'Crea tu contraseña',
-      subtitle: 'Es tu primer acceso: cambia la contraseña temporal',
+      title: 'Crea tu contraseña'.tr,
+      subtitle: 'Es tu primer acceso: cambia la contraseña temporal'.tr,
       onBack: _cancelar,
       child: Form(
         key: _form,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Nueva contraseña',
+            Text(
+              'Nueva contraseña'.tr,
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
@@ -105,10 +106,10 @@ class _EstadoPantallaCambiarContrasena extends State<PantallaCambiarContrasena> 
               ),
               validator: (v) {
                 if (!ReglasContrasena(v ?? '').valid) {
-                  return 'No cumple los requisitos';
+                  return 'No cumple los requisitos'.tr;
                 }
                 if (context.read<EstadoSesion>().esContrasenaActual(v!)) {
-                  return 'Debe ser distinta a la temporal';
+                  return 'Debe ser distinta a la temporal'.tr;
                 }
                 return null;
               },
@@ -140,8 +141,8 @@ class _EstadoPantallaCambiarContrasena extends State<PantallaCambiarContrasena> 
                 ),
               ),
             const SizedBox(height: 16),
-            const Text(
-              'Confirmar contraseña',
+            Text(
+              'Confirmar contraseña'.tr,
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
@@ -152,25 +153,25 @@ class _EstadoPantallaCambiarContrasena extends State<PantallaCambiarContrasena> 
                 prefixIcon: Icon(Icons.lock_outline),
               ),
               validator: (v) =>
-                  v == _pass.text ? null : 'Las contraseñas no coinciden',
+                  v == _pass.text ? null : 'Las contraseñas no coinciden'.tr,
             ),
             const SizedBox(height: 16),
-            _Requisito('Mínimo 8 caracteres', reglas.minLength),
-            _Requisito('Una letra mayúscula y un número', reglas.upperAndDigit),
-            _Requisito('Un carácter especial (@, #, \$, !)', reglas.special),
+            _Requisito('Mínimo 8 caracteres'.tr, reglas.minLength),
+            _Requisito('Una letra mayúscula y un número'.tr, reglas.upperAndDigit),
+            _Requisito('Un carácter especial (@, #, \$, !)'.tr, reglas.special),
             const SizedBox(height: 24),
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: _guardando ? null : _guardar,
-                child: Text(_guardando ? 'Guardando...' : 'Guardar y entrar'),
+                child: Text(_guardando ? 'Guardando...' : 'Guardar y entrar'.tr),
               ),
             ),
             const SizedBox(height: 8),
             Center(
               child: TextButton(
                 onPressed: _cancelar,
-                child: const Text('Cancelar'),
+                child: Text('Cancelar'.tr),
               ),
             ),
           ],

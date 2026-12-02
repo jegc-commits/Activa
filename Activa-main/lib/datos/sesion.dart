@@ -8,10 +8,12 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 
 import '../modelos/enums.dart';
 import 'almacen_cuentas.dart';
 import 'servicio_correo_recuperacion.dart';
+import '../nucleo/utilidades/traducciones.dart';
 
 // --- resultado de intentar entrar con una cuenta guardada ---
 enum EstadoAcceso {
@@ -48,7 +50,20 @@ class EstadoSesion extends ChangeNotifier {
   String idioma = 'es';
   void cambiarIdioma(String codigo) {
     idioma = codigo;
+    Idioma.actual = codigo;
     notifyListeners();
+    // Los textos escritos con .tr no se enteran solos del cambio: se vuelve
+    // a dibujar toda la app para que cambien todas las pantallas abiertas.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _redibujarTodo());
+  }
+
+  void _redibujarTodo() {
+    void visitar(Element e) {
+      e.markNeedsBuild();
+      e.visitChildren(visitar);
+    }
+
+    WidgetsBinding.instance.rootElement?.visitChildren(visitar);
   }
 
   // ---- nombre de usuario por rol (editable en Editar perfil) ----
@@ -184,17 +199,17 @@ class EstadoSesion extends ChangeNotifier {
     String? apellidoMaterno,
   }) async {
     final a = _almacen;
-    if (a == null) return 'Error: no se pudo abrir el almacenamiento';
+    if (a == null) return 'Error: no se pudo abrir el almacenamiento'.tr;
 
     final mail = correo.trim().toLowerCase();
     final control = numeroControl.trim();
 
     // 1) que no exista ya ese correo o número de control
     if (a.correoTomado(mail)) {
-      return 'Error: ese correo ya está registrado';
+      return 'Error: ese correo ya está registrado'.tr;
     }
     if (a.controlTomado(control)) {
-      return 'Error: ese número de control ya está registrado';
+      return 'Error: ese número de control ya está registrado'.tr;
     }
 
     // 2) nombre y apellidos: si vienen separados se usan tal cual,
@@ -245,7 +260,7 @@ class EstadoSesion extends ChangeNotifier {
     );
     a.ponerContrasena(c, contrasena);
     if (await a.agregar(c) == null) {
-      return 'Error: no se pudo guardar la cuenta';
+      return 'Error: no se pudo guardar la cuenta'.tr;
     }
     return null;
   }
@@ -285,7 +300,7 @@ class EstadoSesion extends ChangeNotifier {
     if (a == null) {
       return (
         ok: false,
-        error: 'Error: no se pudo abrir el almacenamiento',
+        error: 'Error: no se pudo abrir el almacenamiento'.tr,
         correoEnmascarado: null,
         codigo: null,
       );
@@ -294,7 +309,7 @@ class EstadoSesion extends ChangeNotifier {
     if (c == null) {
       return (
         ok: false,
-        error: 'No encontramos una cuenta con ese dato',
+        error: 'No encontramos una cuenta con ese dato'.tr,
         correoEnmascarado: null,
         codigo: null,
       );
@@ -302,7 +317,7 @@ class EstadoSesion extends ChangeNotifier {
     if (!c.activo) {
       return (
         ok: false,
-        error: 'Esta cuenta está desactivada. Habla con la coordinación',
+        error: 'Esta cuenta está desactivada. Habla con la coordinación'.tr,
         correoEnmascarado: null,
         codigo: null,
       );
@@ -329,7 +344,7 @@ class EstadoSesion extends ChangeNotifier {
     if (!enviado) {
       return (
         ok: false,
-        error: 'No se pudo enviar el correo. Intenta de nuevo en un momento',
+        error: 'No se pudo enviar el correo. Intenta de nuevo en un momento'.tr,
         correoEnmascarado: null,
         codigo: null,
       );
@@ -375,10 +390,10 @@ class EstadoSesion extends ChangeNotifier {
   Future<String?> guardarContrasenaRecuperada(String nueva) async {
     final a = _almacen;
     final c = _cuentaRecuperacion;
-    if (a == null || c == null) return 'Error: la sesión de recuperación expiró';
+    if (a == null || c == null) return 'Error: la sesión de recuperación expiró'.tr;
     a.ponerContrasena(c, nueva);
     if (!await a.guardar()) {
-      return 'Error: no se pudo guardar la contraseña nueva';
+      return 'Error: no se pudo guardar la contraseña nueva'.tr;
     }
     cancelarRecuperacion();
     return null;

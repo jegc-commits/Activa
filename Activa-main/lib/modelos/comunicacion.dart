@@ -1,4 +1,5 @@
 import 'enums.dart';
+import '../nucleo/utilidades/traducciones.dart';
 
 class MensajeChat {
   final int id;
@@ -40,10 +41,10 @@ enum TipoSolicitud { clubLleno, ampliarCupo, bajaAlumno, otro }
 
 extension TipoSolicitudX on TipoSolicitud {
   String get etiqueta => switch (this) {
-    TipoSolicitud.clubLleno => 'El club ya se llenó',
-    TipoSolicitud.ampliarCupo => 'Necesito más lugares',
-    TipoSolicitud.bajaAlumno => 'Un alumno se dio de baja',
-    TipoSolicitud.otro => 'Otro motivo',
+    TipoSolicitud.clubLleno => 'El club ya se llenó'.tr,
+    TipoSolicitud.ampliarCupo => 'Necesito más lugares'.tr,
+    TipoSolicitud.bajaAlumno => 'Un alumno se dio de baja'.tr,
+    TipoSolicitud.otro => 'Otro motivo'.tr,
   };
 }
 

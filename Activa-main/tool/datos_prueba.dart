@@ -560,8 +560,8 @@ void main() {
           if (presente) {
             horasPorFolio.update(
               ins.folio,
-              (v) => v + taller.horasPorSesion,
-              ifAbsent: () => taller.horasPorSesion,
+              (v) => v + 1,
+              ifAbsent: () => 1,
             );
           }
         }

@@ -8,6 +8,7 @@ import '../../modelos/comunicacion.dart';
 import '../../modelos/enums.dart';
 import '../tema/tema_app.dart';
 import 'tarjeta_app.dart';
+import '../utilidades/traducciones.dart';
 
 /// Tarjeta de acceso directo a los chats grupales (alumno, instructor y admin).
 class AccesoChats extends StatelessWidget {
@@ -40,13 +41,13 @@ class AccesoChats extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Chats grupales',
+                Text('Chats grupales'.tr,
                     style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
                 Text(
                   chats.isEmpty
-                      ? 'Inscríbete a un club para chatear'
+                      ? 'Inscríbete a un club para chatear'.tr
                       : ultimo == null
-                      ? '${chats.length} ${chats.length == 1 ? 'grupo' : 'grupos'}'
+                      ? (chats.length == 1 ? '1 grupo'.tr : '{0} grupos'.trp([chats.length]))
                       : '${ultimo.autor.split(' ').first}: ${ultimo.texto}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

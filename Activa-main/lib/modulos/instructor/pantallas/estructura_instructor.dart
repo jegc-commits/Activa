@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../../nucleo/utilidades/traducciones.dart';
 
 class EstructuraInstructor extends StatelessWidget {
   const EstructuraInstructor({super.key, required this.navigationShell});
@@ -14,31 +15,31 @@ class EstructuraInstructor extends StatelessWidget {
         i,
         initialLocation: i == navigationShell.currentIndex,
       ),
-      destinations: const [
+      destinations: [
         NavigationDestination(
           icon: Icon(Icons.home_outlined),
           selectedIcon: Icon(Icons.home),
-          label: 'Inicio',
+          label: 'Inicio'.tr,
         ),
         NavigationDestination(
           icon: Icon(Icons.groups_outlined),
           selectedIcon: Icon(Icons.groups),
-          label: 'Grupos',
+          label: 'Grupos'.tr,
         ),
         NavigationDestination(
           icon: Icon(Icons.check_circle_outline),
           selectedIcon: Icon(Icons.check_circle),
-          label: 'Asistencia',
+          label: 'Asistencia'.tr,
         ),
         NavigationDestination(
           icon: Icon(Icons.notifications_outlined),
           selectedIcon: Icon(Icons.notifications),
-          label: 'Avisos',
+          label: 'Avisos'.tr,
         ),
         NavigationDestination(
           icon: Icon(Icons.person_outline),
           selectedIcon: Icon(Icons.person),
-          label: 'Perfil',
+          label: 'Perfil'.tr,
         ),
       ],
     ),

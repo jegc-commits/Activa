@@ -10,6 +10,7 @@ import '../../../nucleo/componentes/estructura_subpantalla.dart';
 import '../../../nucleo/componentes/tarjeta_app.dart';
 import '../../../nucleo/tema/tema_app.dart';
 import '../../../nucleo/utilidades/formateadores.dart';
+import '../../../nucleo/utilidades/traducciones.dart';
 
 class PantallaSolicitudesInstructor extends StatefulWidget {
   const PantallaSolicitudesInstructor({super.key});
@@ -34,35 +35,35 @@ class _EstadoSolicitudesInstructor extends State<PantallaSolicitudesInstructor> 
   Future<void> _enviar(EstadoApp s, int tallerId, TipoSolicitud tipo) async {
     final msg = _mensaje.text.trim();
     if (tipo == TipoSolicitud.otro && msg.length < 10) {
-      _toast('Cuéntale al administrador qué pasó (mín. 10 letras)', TipoToast.error);
+      _toast('Cuéntale al administrador qué pasó (mín. 10 letras)'.tr, TipoToast.error);
       return;
     }
     if (s.haySolicitudPendiente(tallerId, tipo)) {
-      _toast('Ya tienes una solicitud pendiente igual para este club', TipoToast.advertencia);
+      _toast('Ya tienes una solicitud pendiente igual para este club'.tr, TipoToast.advertencia);
       return;
     }
     final t = s.tallerPorId(tallerId);
     final ok = await confirmarAccion(
       context,
-      titulo: '¿Enviar solicitud?',
-      mensaje: 'Se avisará al administrador: "${tipo.etiqueta}" en ${t.nombre}.',
-      textoConfirmar: 'Enviar',
+      titulo: '¿Enviar solicitud?'.tr,
+      mensaje: 'Se avisará al administrador: "{0}" en {1}.'.trp([tipo.etiqueta, t.nombre]),
+      textoConfirmar: 'Enviar'.tr,
       icono: Icons.send_rounded,
     );
     if (!ok || !mounted) return;
     s.enviarSolicitud(taller: t, tipo: tipo, mensaje: msg);
     _mensaje.clear();
     setState(() => _tipo = null);
-    _toast('Solicitud enviada al administrador', TipoToast.exito);
+    _toast('Solicitud enviada al administrador'.tr, TipoToast.exito);
   }
 
   Future<void> _cancelar(EstadoApp s, SolicitudAdmin sol) async {
     final ok = await confirmarAccion(
       context,
-      titulo: '¿Cancelar solicitud?',
-      mensaje: 'El administrador ya no la verá.',
-      textoConfirmar: 'Cancelar solicitud',
-      textoCancelar: 'Regresar',
+      titulo: '¿Cancelar solicitud?'.tr,
+      mensaje: 'El administrador ya no la verá.'.tr,
+      textoConfirmar: 'Cancelar solicitud'.tr,
+      textoCancelar: 'Regresar'.tr,
       icono: Icons.cancel_outlined,
       peligro: true,
     );
@@ -82,10 +83,10 @@ class _EstadoSolicitudesInstructor extends State<PantallaSolicitudesInstructor> 
       });
 
     return EstructuraSubpantalla(
-      title: 'Solicitudes al admin',
+      title: 'Solicitudes al admin'.tr,
       fallback: '/instructor/perfil',
       child: id == null
-          ? const Center(child: Text('No tienes grupos asignados'))
+          ? Center(child: Text('No tienes grupos asignados'.tr))
           : Builder(builder: (_) {
               final t = s.tallerPorId(id);
               final lleno = !t.hayCupo;
@@ -106,7 +107,7 @@ class _EstadoSolicitudesInstructor extends State<PantallaSolicitudesInstructor> 
               return ListView(
                 padding: const EdgeInsets.all(20),
                 children: [
-                  const Text('Club',
+                  Text('Club'.tr,
                       style: TextStyle(fontWeight: FontWeight.bold)),
                   const SizedBox(height: 8),
                   Wrap(spacing: 8, children: [
@@ -126,11 +127,11 @@ class _EstadoSolicitudesInstructor extends State<PantallaSolicitudesInstructor> 
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Row(children: [
                         Expanded(
-                          child: Text('Lugares ocupados: ${t.inscritos} de ${t.cupoMaximo}',
+                          child: Text('Lugares ocupados: {0} de {1}'.trp([t.inscritos, t.cupoMaximo]),
                               style: const TextStyle(fontWeight: FontWeight.bold)),
                         ),
                         if (lleno)
-                          const Chip(label: Text('Lleno'), side: BorderSide.none),
+                          Chip(label: Text('Lleno'.tr), side: BorderSide.none),
                       ]),
                       const SizedBox(height: 8),
                       ClipRRect(
@@ -144,15 +145,15 @@ class _EstadoSolicitudesInstructor extends State<PantallaSolicitudesInstructor> 
                       ),
                       if (bajas > 0) ...[
                         const SizedBox(height: 8),
-                        Text('Bajas registradas en este club: $bajas',
+                        Text('Bajas registradas en este club: {0}'.trp([bajas]),
                             style: const TextStyle(color: ColoresApp.muted, fontSize: 12)),
                       ],
                     ]),
                   ),
                   const SizedBox(height: 16),
-                  const Text('Motivo', style: TextStyle(fontWeight: FontWeight.bold)),
+                  Text('Motivo'.tr, style: TextStyle(fontWeight: FontWeight.bold)),
                   if (sugerido != null)
-                    Text('Sugerido: ${sugerido.etiqueta}',
+                    Text('Sugerido: {0}'.trp([sugerido.etiqueta]),
                         style: const TextStyle(color: ColoresApp.teal, fontSize: 12)),
                   const SizedBox(height: 8),
                   Wrap(spacing: 8, runSpacing: 4, children: [
@@ -164,11 +165,10 @@ class _EstadoSolicitudesInstructor extends State<PantallaSolicitudesInstructor> 
                       ),
                   ]),
                   if (!lleno || bajas == 0)
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.only(top: 6),
                       child: Text(
-                        '"El club ya se llenó" solo se activa con el cupo lleno y '
-                        '"Un alumno se dio de baja" cuando hay bajas.',
+                        '"El club ya se llenó" solo se activa con el cupo lleno y "Un alumno se dio de baja" cuando hay bajas.'.tr,
                         style: TextStyle(color: ColoresApp.muted, fontSize: 11),
                       ),
                     ),
@@ -180,19 +180,19 @@ class _EstadoSolicitudesInstructor extends State<PantallaSolicitudesInstructor> 
                     textCapitalization: TextCapitalization.sentences,
                     decoration: InputDecoration(
                       hintText: tipo == TipoSolicitud.otro
-                          ? 'Cuéntale al administrador qué pasó'
-                          : 'Mensaje (opcional)',
+                          ? 'Cuéntale al administrador qué pasó'.tr
+                          : 'Mensaje (opcional)'.tr,
                     ),
                   ),
                   const SizedBox(height: 8),
                   BotonActiva(
-                    etiqueta: 'Enviar solicitud',
+                    etiqueta: 'Enviar solicitud'.tr,
                     icono: Icons.send_rounded,
                     alPresionar: () => _enviar(s, id, tipo),
                   ),
                   if (enviadas.isNotEmpty) ...[
                     const SizedBox(height: 24),
-                    const Text('Mis solicitudes',
+                    Text('Mis solicitudes'.tr,
                         style: TextStyle(
                             fontSize: 16, fontWeight: FontWeight.w800, color: ColoresApp.navy)),
                     const SizedBox(height: 10),
@@ -206,9 +206,9 @@ class _EstadoSolicitudesInstructor extends State<PantallaSolicitudesInstructor> 
 
   Widget _tarjeta(EstadoApp s, SolicitudAdmin sol) {
     final (txt, col) = switch (sol.estado) {
-      EstadoSolicitud.pendiente => ('Pendiente', ColoresApp.warning),
-      EstadoSolicitud.atendida => ('Atendida', ColoresApp.teal),
-      EstadoSolicitud.rechazada => ('Rechazada', ColoresApp.danger),
+      EstadoSolicitud.pendiente => ('Pendiente'.tr, ColoresApp.warning),
+      EstadoSolicitud.atendida => ('Atendida'.tr, ColoresApp.teal),
+      EstadoSolicitud.rechazada => ('Rechazada'.tr, ColoresApp.danger),
     };
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
@@ -233,8 +233,8 @@ class _EstadoSolicitudesInstructor extends State<PantallaSolicitudesInstructor> 
             const Divider(height: 20),
             Text(
               sol.cupoExtra > 0
-                  ? 'Respuesta del admin: cupo ampliado en ${sol.cupoExtra} lugares.'
-                  : 'Respuesta del admin:',
+                  ? 'Respuesta del admin: cupo ampliado en {0} lugares.'.trp([sol.cupoExtra])
+                  : 'Respuesta del admin:'.tr,
               style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
             ),
             if (sol.respuesta.isNotEmpty)
@@ -244,7 +244,7 @@ class _EstadoSolicitudesInstructor extends State<PantallaSolicitudesInstructor> 
               alignment: Alignment.centerRight,
               child: TextButton(
                 onPressed: () => _cancelar(s, sol),
-                child: const Text('Cancelar solicitud'),
+                child: Text('Cancelar solicitud'.tr),
               ),
             ),
         ]),

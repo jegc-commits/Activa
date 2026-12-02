@@ -11,6 +11,7 @@ import '../../../nucleo/componentes/estructura_subpantalla.dart';
 import '../../../nucleo/componentes/tarjeta_app.dart';
 import '../../../nucleo/tema/tema_app.dart';
 import '../../../nucleo/utilidades/formateadores.dart';
+import '../../../nucleo/utilidades/traducciones.dart';
 
 class PantallaHistorialAsistencia extends StatelessWidget {
   const PantallaHistorialAsistencia({super.key});
@@ -37,14 +38,14 @@ class PantallaHistorialAsistencia extends StatelessWidget {
     filas.sort((a, b) => b.fecha.compareTo(a.fecha));
 
     return EstructuraSubpantalla(
-      title: 'Historial de asistencia',
+      title: 'Historial de asistencia'.tr,
       fallback: '/instructor/perfil',
       child: filas.isEmpty
-          ? const Center(
+          ? Center(
               child: Padding(
                 padding: EdgeInsets.all(32),
                 child: Text(
-                  'Todavía no has guardado ninguna lista. Cuando pases lista, aparecerá aquí.',
+                  'Todavía no has guardado ninguna lista. Cuando pases lista, aparecerá aquí.'.tr,
                   textAlign: TextAlign.center,
                   style: TextStyle(color: ColoresApp.muted),
                 ),

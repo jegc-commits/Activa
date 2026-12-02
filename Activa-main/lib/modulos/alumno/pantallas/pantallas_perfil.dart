@@ -19,6 +19,7 @@ import '../../../nucleo/componentes/dialogo_confirmar.dart';
 import '../../../modelos/inscripcion.dart';
 import '../../../nucleo/servicios/documentos.dart';
 import '../../../nucleo/utilidades/textos.dart';
+import '../../../nucleo/utilidades/traducciones.dart';
 
 // Estructura común de las sub-pantallas (flecha atrás + título)
 class _Sub extends StatelessWidget {
@@ -162,7 +163,7 @@ class PantallaPerfil extends StatelessWidget {
     final s = context.watch<EstadoApp>();
     final a = s.alumno;
     final usuario = context.watch<EstadoSesion>().usuarioDe(Rol.alumno);
-    final h = s.horasRealizadas;
+    final h = s.sesionesRealizadas;
     final favs = s.talleres.where((t) => s.esFavorito(t.id)).length;
 
     return ListView(
@@ -272,7 +273,7 @@ class PantallaPerfil extends StatelessWidget {
                   _atajo(
                     Icons.description,
                     context.tr('perfil.comprobantes'),
-                    'Descarga en PDF',
+                    'Descarga en PDF'.tr,
                     ColoresApp.teal,
                     () => context.push('/perfil/comprobantes'),
                   ),
@@ -284,7 +285,7 @@ class PantallaPerfil extends StatelessWidget {
                   _atajo(
                     Icons.bar_chart,
                     context.tr('perfil.progreso'),
-                    '$h ${h == 1 ? 'sesión' : 'sesiones'}',
+                    textoSesiones(h),
                     ColoresApp.warning,
                     () => context.push('/perfil/progreso'),
                   ),
@@ -398,9 +399,9 @@ class PantallaDatosAcademicos extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = context.watch<EstadoApp>();
     final a = s.alumno;
-    final h = s.horasRealizadas;
+    final h = s.sesionesRealizadas;
     return _Sub(
-      'Mis datos académicos',
+      'Mis datos académicos'.tr,
       ListView(
         padding: const EdgeInsets.all(20),
         children: [
@@ -425,7 +426,7 @@ class PantallaDatosAcademicos extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        'Número de Control: ${a.numeroControl}',
+                        'Número de Control: {0}'.trp([a.numeroControl]),
                         style: const TextStyle(
                           color: Colors.black54,
                           fontSize: 12,
@@ -441,14 +442,14 @@ class PantallaDatosAcademicos extends StatelessWidget {
           TarjetaApp(
             child: Column(
               children: [
-                const _Linea(
-                  'Universidad',
-                  'Universidad Tecnológica del Norte de Guanajuato',
+                _Linea(
+                  'Universidad'.tr,
+                  'Universidad Tecnológica del Norte de Guanajuato'.tr,
                 ),
-                _Linea('Especialidad', a.carrera),
-                _Linea('Grupo', a.grupo),
-                _Linea('Periodo', periodoActual),
-                const _Linea('Estatus', 'Activo', chip: true),
+                _Linea('Especialidad'.tr, a.carrera),
+                _Linea('Grupo'.tr, a.grupo),
+                _Linea('Periodo'.tr, periodoActual),
+                _Linea('Estatus'.tr, 'Activo'.tr, chip: true),
               ],
             ),
           ),
@@ -459,14 +460,14 @@ class PantallaDatosAcademicos extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Taller paraescolar',
+                        'Taller paraescolar'.tr,
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
                     ),
                     Text(
-                      '$h ${h == 1 ? 'sesión' : 'sesiones'}',
+                      textoSesiones(h),
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                   ],
@@ -474,8 +475,8 @@ class PantallaDatosAcademicos extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text(
                   h == 0
-                      ? 'Aún no tienes sesiones registradas.'
-                      : 'Vas sumando sesiones en tu taller paraescolar.',
+                      ? 'Aún no tienes sesiones registradas.'.tr
+                      : 'Vas sumando sesiones en tu taller paraescolar.'.tr,
                   style: const TextStyle(color: Colors.black54, fontSize: 12),
                 ),
               ],
@@ -490,19 +491,17 @@ class PantallaDatosAcademicos extends StatelessWidget {
 // ───────────────────── Comprobantes ─────────────────────
 class _Doc {
   const _Doc(
-    this.esHoras,
+    this.esSesiones,
     this.titulo,
     this.detalle, {
     this.locked = false,
     this.ins,
-    this.finalDoc = false,
   });
-  final bool esHoras;
+  final bool esSesiones;
   final String titulo;
   final String detalle;
   final bool locked;
   final Inscripcion? ins;
-  final bool finalDoc;
 }
 
 class PantallaComprobantes extends StatefulWidget {
@@ -520,47 +519,42 @@ class _EstadoPantallaComprobantes extends State<PantallaComprobantes> {
         nombreDoc: d.titulo,
         generar: () => d.ins != null
             ? Documentos.comprobanteInscripcion(d.ins!)
-            : Documentos.constanciaHoras(
-                s.alumno,
-                s.horasRealizadas,
-                finalDoc: d.finalDoc,
-              ),
+            : Documentos.constanciaSesiones(s.alumno, s.sesionesRealizadas),
       );
 
   @override
   Widget build(BuildContext context) {
     final s = context.watch<EstadoApp>();
-    final h = s.horasRealizadas;
+    final h = s.sesionesRealizadas;
     final docs = <_Doc>[
       for (final i in s.misInscripciones)
         _Doc(
           false,
-          'Comprobante de inscripción',
-          '${i.taller.nombre} · Folio ${i.folio}\nEmitido el ${fechaLarga(i.fechaInscripcion)}',
+          'Comprobante de inscripción'.tr,
+          '{0} · Folio {1}\nEmitido el {2}'.trp([i.taller.nombre, i.folio, fechaLarga(i.fechaInscripcion)]),
           ins: i,
         ),
       _Doc(
         true,
-        'Constancia de sesiones',
-        '$h ${h == 1 ? 'sesión' : 'sesiones'} acumuladas\nActualizada hoy',
-        finalDoc: true,
+        'Constancia de sesiones'.tr,
+        '{0} acumuladas\nActualizada hoy'.trp([textoSesiones(h)]),
       ),
     ];
     final visibles = docs
-        .where((d) => _tab == 2 || (_tab == 1) == d.esHoras)
+        .where((d) => _tab == 2 || (_tab == 1) == d.esSesiones)
         .toList();
 
     return _Sub(
-      'Mis comprobantes',
+      'Mis comprobantes'.tr,
       ListView(
         padding: const EdgeInsets.all(20),
         children: [
           Row(
             children: [
               for (final (i, t) in [
-                'Inscripciones',
-                'Sesiones',
-                'Todos',
+                'Inscripciones'.tr,
+                'Sesiones'.tr,
+                'Todos'.tr,
               ].indexed) ...[
                 ChoiceChip(
                   label: Text(t),
@@ -624,8 +618,8 @@ class _EstadoPantallaComprobantes extends State<PantallaComprobantes> {
               color: ColoresApp.teal.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(14),
             ),
-            child: const Text(
-              'Presenta tus comprobantes con tu instructor o en la coordinación cuando te los pidan.',
+            child: Text(
+              'Presenta tus comprobantes con tu instructor o en la coordinación cuando te los pidan.'.tr,
               style: TextStyle(fontSize: 12),
             ),
           ),
@@ -674,9 +668,9 @@ class PantallaProgreso extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = context.watch<EstadoApp>();
-    final h = s.horasRealizadas;
+    final h = s.sesionesRealizadas;
     return _Sub(
-      'Mi progreso',
+      'Mi progreso'.tr,
       ListView(
         padding: const EdgeInsets.all(20),
         children: [
@@ -709,7 +703,7 @@ class PantallaProgreso extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            h == 1 ? 'sesión' : 'sesiones',
+                            nombreSesiones(h),
                             style: const TextStyle(
                               color: Colors.black54,
                               fontSize: 12,
@@ -723,8 +717,8 @@ class PantallaProgreso extends StatelessWidget {
                 const SizedBox(height: 12),
                 Text(
                   h == 0
-                      ? 'Aún no tienes sesiones registradas'
-                      : '¡Sigue sumando sesiones!',
+                      ? 'Aún no tienes sesiones registradas'.tr
+                      : '¡Sigue sumando sesiones!'.tr,
                   style: const TextStyle(color: Colors.black54, fontSize: 12),
                 ),
               ],
@@ -736,19 +730,19 @@ class PantallaProgreso extends StatelessWidget {
               _Estadistica(
                 Icons.star,
                 '${s.misInscripciones.length}',
-                'Talleres',
+                'Talleres'.tr,
               ),
               const SizedBox(width: 10),
               _Estadistica(
                 Icons.access_time,
-                '${s.horasDelMes}',
-                'Este mes',
+                '${s.sesionesDelMes}',
+                'Este mes'.tr,
               ),
               const SizedBox(width: 10),
               _Estadistica(
                 Icons.check_circle,
                 '${s.porcentajeAsistencia} %',
-                'Asistencia',
+                'Asistencia'.tr,
               ),
             ],
           ),
@@ -757,8 +751,8 @@ class PantallaProgreso extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Sesiones por taller',
+                Text(
+                  'Sesiones por taller'.tr,
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
 
@@ -778,7 +772,7 @@ class PantallaProgreso extends StatelessWidget {
                         ),
                         const SizedBox(width: 12),
                         Text(
-                          '${s.horasDe(i.folio)} ${s.horasDe(i.folio) == 1 ? 'sesión' : 'sesiones'}',
+                          textoSesiones(s.sesionesDe(i.folio)),
                           style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
                       ],
@@ -844,36 +838,36 @@ class _EstadoPantallaConfiguracion extends State<PantallaConfiguracion> {
   @override
   Widget build(BuildContext context) {
     return _Sub(
-      'Configuración',
+      'Configuración'.tr,
       ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          _title('Notificaciones'),
+          _title('Notificaciones'.tr),
           TarjetaApp(
             padding: EdgeInsets.zero,
             child: Column(
               children: [
                 _sw(
-                  'Avisos de talleres',
+                  'Avisos de talleres'.tr,
                   Icons.notifications,
                   _avisos,
                   (v) => _avisos = v,
                 ),
                 _sw(
-                  'Cambios de horario',
+                  'Cambios de horario'.tr,
                   Icons.access_time,
                   _horario,
                   (v) => _horario = v,
                 ),
                 _sw(
-                  'Recordatorios de clase',
+                  'Recordatorios de clase'.tr,
                   Icons.calendar_today,
                   _recordatorios,
                   (v) => _recordatorios = v,
                 ),
-                _sw('Cupos disponibles', Icons.star, _cupos, (v) => _cupos = v),
+                _sw('Cupos disponibles'.tr, Icons.star, _cupos, (v) => _cupos = v),
                 _sw(
-                  'Sonidos de la app',
+                  'Sonidos de la app'.tr,
                   Icons.volume_up_rounded,
                   Sonidos.activados,
                   (v) => Sonidos.activados = v,
@@ -881,42 +875,42 @@ class _EstadoPantallaConfiguracion extends State<PantallaConfiguracion> {
               ],
             ),
           ),
-          _title('Cuenta'),
+          _title('Cuenta'.tr),
           TarjetaApp(
             padding: EdgeInsets.zero,
             child: Column(
               children: [
                 _nav(
-                  'Cambiar contraseña',
+                  'Cambiar contraseña'.tr,
                   Icons.lock,
                   () => context.push('/olvide-contrasena'),
                 ),
                 _nav(
-                  'Idioma',
+                  'Idioma'.tr,
                   Icons.language,
                   () => context.push('/perfil/idioma'),
-                  trailing: 'Español',
+                  trailing: idiomas[context.watch<EstadoSesion>().idioma],
                 ),
               ],
             ),
           ),
-          _title('Privacidad y ayuda'),
+          _title('Privacidad y ayuda'.tr),
           TarjetaApp(
             padding: EdgeInsets.zero,
             child: Column(
               children: [
                 _nav(
-                  'Acerca de la aplicación',
+                  'Acerca de la aplicación'.tr,
                   Icons.info_outline_rounded,
                   () => context.push('/perfil/acerca'),
                 ),
                 _nav(
-                  'Aviso de privacidad',
+                  'Aviso de privacidad'.tr,
                   Icons.shield,
                   () => context.push('/perfil/privacidad'),
                 ),
                 _nav(
-                  'Ayuda y soporte',
+                  'Ayuda y soporte'.tr,
                   Icons.help_outline,
                   () => context.push('/perfil/ayuda'),
                 ),
@@ -926,14 +920,14 @@ class _EstadoPantallaConfiguracion extends State<PantallaConfiguracion> {
           const SizedBox(height: 16),
           TextButton(
             onPressed: () => cerrarSesionConfirmando(context),
-            child: const Text(
-              'Cerrar sesión',
+            child: Text(
+              'Cerrar sesión'.tr,
               style: TextStyle(color: ColoresApp.danger),
             ),
           ),
-          const Center(
+          Center(
             child: Text(
-              'ACTIVA · Versión 1.0',
+              'ACTIVA · Versión 1.0'.tr,
               style: TextStyle(color: Colors.black38, fontSize: 11),
             ),
           ),
@@ -949,26 +943,26 @@ class _Recomendaciones extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final h = s.horasRealizadas;
+    final h = s.sesionesRealizadas;
     final mias = s.misInscripciones;
 
     final consejos = <(IconData, String)>[];
     if (mias.isEmpty) {
       consejos.add((
         Icons.add_circle_outline,
-        'Aún no tienes talleres. Inscríbete a uno para empezar a sumar sesiones.',
+        'Aún no tienes talleres. Inscríbete a uno para empezar a sumar sesiones.'.tr,
       ));
     } else {
       consejos.add((
         Icons.emoji_events_rounded,
         h == 0
-            ? 'Todavía no tienes sesiones registradas en tus talleres.'
-            : 'Llevas $h ${h == 1 ? 'sesión' : 'sesiones'} acumuladas. ¡Descarga tu constancia en Mis comprobantes!',
+            ? 'Todavía no tienes sesiones registradas en tus talleres.'.tr
+            : 'Llevas {0} acumuladas. ¡Descarga tu constancia en Mis comprobantes!'.trp([textoSesiones(h)]),
       ));
       if (s.porcentajeAsistencia < 85) {
         consejos.add((
           Icons.event_available_rounded,
-          'Tu asistencia es de ${s.porcentajeAsistencia} %. Procura no faltar para que cada sesión sume.',
+          'Tu asistencia es de {0} %. Procura no faltar para que cada sesión sume.'.trp([s.porcentajeAsistencia]),
         ));
       }
     }
@@ -987,12 +981,12 @@ class _Recomendaciones extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
               Icon(Icons.lightbulb_rounded, color: ColoresApp.warning),
               SizedBox(width: 8),
               Text(
-                'Recomendaciones',
+                'Recomendaciones'.tr,
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
             ],
@@ -1017,8 +1011,8 @@ class _Recomendaciones extends StatelessWidget {
             ),
           if (sugeridas.isNotEmpty) ...[
             const Divider(height: 24),
-            const Text(
-              'Talleres para ti',
+            Text(
+              'Talleres para ti'.tr,
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 10),
@@ -1049,7 +1043,7 @@ class _Recomendaciones extends StatelessWidget {
                     ),
                     TextButton(
                       onPressed: () => context.push('/taller/${t.id}'),
-                      child: const Text('Ver'),
+                      child: Text('Ver'.tr),
                     ),
                   ],
                 ),

@@ -12,6 +12,7 @@ import '../modelos/usuario.dart';
 import '../modelos/comunicacion.dart';
 import '../nucleo/servicios/notificaciones.dart';
 import 'almacen_cuentas.dart';
+import '../nucleo/utilidades/traducciones.dart';
 
 class EstadoApp extends ChangeNotifier {
   EstadoApp([this._almacen]);
@@ -73,6 +74,7 @@ class EstadoApp extends ChangeNotifier {
         _leer('aprendizajes', orden: 'orden'),
         _leer('solicitudes', orden: 'id', ascendente: false),
         _leer('chats_estado'),
+        _leer('contadores'),
       ]);
 
       // Categorías
@@ -152,7 +154,7 @@ class EstadoApp extends ChangeNotifier {
                 instPorId[_aInt(r['instructor_id'])] ??
                 Instructor(
                   id: _aInt(r['instructor_id']),
-                  nombre: 'Instructor',
+                  nombre: 'Instructor'.tr,
                   apellidoPaterno: '',
                   correo: '',
                   especialidad: '',
@@ -164,7 +166,6 @@ class EstadoApp extends ChangeNotifier {
               categoria: cat,
               lugar: (r['lugar'] ?? '').toString(),
               cupoMaximo: _aInt(r['cupo_maximo'], defecto: 20),
-              horasOtorga: _aInt(r['horas_otorga'], defecto: 60),
               activo: _aBool(r['activo'], defecto: true),
               instructor: inst,
               horarios: horariosPorTaller[tId] ?? const [],
@@ -183,7 +184,7 @@ class EstadoApp extends ChangeNotifier {
       final tallerPorIdMap = {for (final t in _talleres) t.id: t};
       final alumnoPorIdMap = {for (final a in todosAlumnos) a.id: a};
       _inscripciones.clear();
-      _horas.clear();
+      _sesiones.clear();
       for (final r in insRows) {
         final folio = (r['folio'] ?? '').toString();
 
@@ -214,7 +215,7 @@ class EstadoApp extends ChangeNotifier {
                 DateTime.now(),
           ),
         );
-        _horas[folio] = _aInt(r['horas']);
+        _sesiones[folio] = _aInt(r['horas']); // la columna `horas` guarda sesiones
       }
 
       // Favoritos
@@ -372,6 +373,15 @@ class EstadoApp extends ChangeNotifier {
         _fondosChat[id] = _aInt(r['fondo']);
       }
 
+      // Periodo escolar: interruptores de inscripciones y bajas.
+      // Si no existen en la tabla, se consideran abiertos.
+      for (final r in List<Map<String, dynamic>>.from(results[15])) {
+        final clave = (r['clave'] ?? '').toString();
+        final abierto = _aInt(r['valor'], defecto: 1) != 0;
+        if (clave == 'inscripciones_abiertas') _inscripcionesAbiertas = abierto;
+        if (clave == 'bajas_permitidas') _bajasPermitidas = abierto;
+      }
+
       notifyListeners();
     } catch (e) {
       debugPrint('ACTIVA: error al cargar desde Supabase: $e');
@@ -392,13 +402,32 @@ class EstadoApp extends ChangeNotifier {
   final Map<int, int> _bajas = {};
   int _seq = 1;
 
+  // ───────── Periodo escolar ─────────
+  bool _inscripcionesAbiertas = true;
+  bool _bajasPermitidas = true;
+  bool get inscripcionesAbiertas => _inscripcionesAbiertas;
+  bool get bajasPermitidas => _bajasPermitidas;
+
+  /// Guarda los interruptores del periodo para todos los usuarios.
+  void guardarPeriodo({required bool inscripciones, required bool bajas}) {
+    _inscripcionesAbiertas = inscripciones;
+    _bajasPermitidas = bajas;
+    _guardar((db) async {
+      await db.from('contadores').upsert([
+        {'clave': 'inscripciones_abiertas', 'valor': inscripciones ? 1 : 0},
+        {'clave': 'bajas_permitidas', 'valor': bajas ? 1 : 0},
+      ]);
+    });
+    notifyListeners();
+  }
+
   List<Taller> get talleres => List.unmodifiable(_talleres);
   List<Inscripcion> get inscripciones => List.unmodifiable(_inscripciones);
 
   Taller tallerPorId(int id) => _talleres.firstWhere((t) => t.id == id);
 
   String nombreDeTaller(int? tallerId) {
-    if (tallerId == null) return 'Aviso general';
+    if (tallerId == null) return 'Aviso general'.tr;
     return tallerPorId(tallerId).nombre;
   }
 
@@ -446,7 +475,9 @@ class EstadoApp extends ChangeNotifier {
 
   Inscripcion? inscribir(Taller t) {
     final actual = tallerPorId(t.id);
-    if (!actual.hayCupo || estaInscrito(t.id)) return null;
+    if (!_inscripcionesAbiertas || !actual.hayCupo || estaInscrito(t.id)) {
+      return null;
+    }
 
     final actualizado = actual.copyWith(inscritos: actual.inscritos + 1);
     _talleres[_talleres.indexWhere((x) => x.id == t.id)] = actualizado;
@@ -537,7 +568,7 @@ class EstadoApp extends ChangeNotifier {
   /// Edita una categoría existente. Devuelve el error o null.
   Future<String?> editarCategoria(Categoria c) async {
     final idx = _categorias.indexWhere((x) => x.id == c.id);
-    if (idx < 0) return 'Error: no se encontró la categoría';
+    if (idx < 0) return 'Error: no se encontró la categoría'.tr;
     try {
       await _db
           .from('categorias')
@@ -552,7 +583,7 @@ class EstadoApp extends ChangeNotifier {
           .eq('id', c.id);
     } catch (e) {
       debugPrint('ACTIVA: no se pudo editar la categoría: $e');
-      return 'Error: no se pudo guardar la categoría';
+      return 'Error: no se pudo guardar la categoría'.tr;
     }
     _categorias[idx] = c;
     // los talleres guardan una copia de la categoría: actualizarla
@@ -568,9 +599,9 @@ class EstadoApp extends ChangeNotifier {
   /// Elimina (o desactiva, si tiene talleres) una categoría.
   Future<String?> eliminarCategoria(int id) async {
     final idx = _categorias.indexWhere((x) => x.id == id);
-    if (idx < 0) return 'Error: no se encontró la categoría';
+    if (idx < 0) return 'Error: no se encontró la categoría'.tr;
     if (_categorias.where((c) => c.activa).length <= 1) {
-      return 'Error: debe existir al menos una categoría activa';
+      return 'Error: debe existir al menos una categoría activa'.tr;
     }
     final enUso = _talleres.any((t) => t.categoria.id == id);
     try {
@@ -583,7 +614,7 @@ class EstadoApp extends ChangeNotifier {
       }
     } catch (e) {
       debugPrint('ACTIVA: no se pudo eliminar la categoría: $e');
-      return 'Error: no se pudo eliminar la categoría';
+      return 'Error: no se pudo eliminar la categoría'.tr;
     }
     notifyListeners();
     return null;
@@ -613,10 +644,10 @@ class EstadoApp extends ChangeNotifier {
   /// Renombra una especialidad y actualiza a los alumnos que la tenían.
   Future<String?> editarEspecialidad(String anterior, String nuevo) async {
     final limpio = nuevo.trim();
-    if (limpio.isEmpty) return 'Error: escribe el nombre de la especialidad';
+    if (limpio.isEmpty) return 'Error: escribe el nombre de la especialidad'.tr;
     if (limpio.toLowerCase() == anterior.toLowerCase()) return null;
     if (_especialidades.any((e) => e.toLowerCase() == limpio.toLowerCase())) {
-      return 'Error: esa especialidad ya existe';
+      return 'Error: esa especialidad ya existe'.tr;
     }
     try {
       await _db
@@ -629,7 +660,7 @@ class EstadoApp extends ChangeNotifier {
           .eq('carrera', anterior);
     } catch (e) {
       debugPrint('ACTIVA: no se pudo editar la especialidad: $e');
-      return 'Error: no se pudo guardar la especialidad';
+      return 'Error: no se pudo guardar la especialidad'.tr;
     }
     final idx = _especialidades.indexOf(anterior);
     if (idx >= 0) {
@@ -676,7 +707,7 @@ class EstadoApp extends ChangeNotifier {
   );
 
   Alumno alumno = alumnoVacio;
-  final Map<String, int> _horas = {};
+  final Map<String, int> _sesiones = {};
   final List<Aviso> _avisos = [];
 
   List<Aviso> get avisos => List.unmodifiable(_avisos);
@@ -689,10 +720,10 @@ class EstadoApp extends ChangeNotifier {
       )
       .toList();
 
-  int get horasRealizadas => _inscripciones
+  int get sesionesRealizadas => _inscripciones
       .where((i) => i.alumno.numeroControl == alumno.numeroControl)
-      .fold(0, (a, i) => a + (_horas[i.folio] ?? 0));
-  int horasDe(String folio) => _horas[folio] ?? 0;
+      .fold(0, (a, i) => a + (_sesiones[i.folio] ?? 0));
+  int sesionesDe(String folio) => _sesiones[folio] ?? 0;
 
   void cancelar(String folio) {
     final idx = _inscripciones.indexWhere((i) => i.folio == folio);
@@ -804,15 +835,15 @@ class EstadoApp extends ChangeNotifier {
 
       final eraP = antes[e.key] == true;
       final esP = e.value;
-      final actual = _horas[ins.folio] ?? 0;
+      final actual = _sesiones[ins.folio] ?? 0;
       if (!eraP && esP) {
-        _horas[ins.folio] = actual + 1;
+        _sesiones[ins.folio] = actual + 1;
       } else if (eraP && !esP) {
         final nuevo = actual - 1;
-        _horas[ins.folio] = nuevo < 0 ? 0 : nuevo;
+        _sesiones[ins.folio] = nuevo < 0 ? 0 : nuevo;
       }
-      if (_horas[ins.folio] != actual) {
-        cambios[ins.folio] = _horas[ins.folio] ?? 0;
+      if (_sesiones[ins.folio] != actual) {
+        cambios[ins.folio] = _sesiones[ins.folio] ?? 0;
       }
     }
 
@@ -822,8 +853,8 @@ class EstadoApp extends ChangeNotifier {
     for (final ins in _inscripciones) {
       totales.update(
         ins.alumno.numeroControl,
-        (v) => v + (_horas[ins.folio] ?? 0),
-        ifAbsent: () => _horas[ins.folio] ?? 0,
+        (v) => v + (_sesiones[ins.folio] ?? 0),
+        ifAbsent: () => _sesiones[ins.folio] ?? 0,
       );
     }
 
@@ -845,7 +876,7 @@ class EstadoApp extends ChangeNotifier {
       }
     });
 
-    _horasOtros
+    _sesionesOtros
       ..clear()
       ..addAll(totales);
     notifyListeners();
@@ -881,7 +912,7 @@ class EstadoApp extends ChangeNotifier {
     return total == 0 ? 0 : (asistidas * 100 / total).round();
   }
 
-  int get horasDelMes {
+  int get sesionesDelMes {
     final nc = alumno.numeroControl;
     if (nc.isEmpty) return 0;
     final ahora = DateTime.now();
@@ -976,7 +1007,7 @@ class EstadoApp extends ChangeNotifier {
         apellidoPaterno: c.apellidoPaterno,
         apellidoMaterno: c.apellidoMaterno,
         correo: c.correo,
-        cargo: 'Coordinador',
+        cargo: 'Coordinador'.tr,
       );
     } else {
       admin = adminVacio;
@@ -985,7 +1016,7 @@ class EstadoApp extends ChangeNotifier {
   }
 
   int _tallerSeq = 1;
-  final Map<String, int> _horasOtros = {};
+  final Map<String, int> _sesionesOtros = {};
   final List<({String tipo, String formato, DateTime fecha})> _reportes = [];
 
   /// Todos los instructores viven en la tabla `usuarios` (rol instructor).
@@ -1008,9 +1039,9 @@ class EstadoApp extends ChangeNotifier {
   List<({String tipo, String formato, DateTime fecha})> get reportes =>
       List.unmodifiable(_reportes);
 
-  int horasAlumno(Alumno a) => a.numeroControl == alumno.numeroControl
-      ? horasRealizadas
-      : (_horasOtros[a.numeroControl] ?? 0);
+  int sesionesAlumno(Alumno a) => a.numeroControl == alumno.numeroControl
+      ? sesionesRealizadas
+      : (_sesionesOtros[a.numeroControl] ?? 0);
 
   int get totalInscripciones => _talleres.fold(0, (a, t) => a + t.inscritos);
   int get totalCupos => _talleres
@@ -1034,7 +1065,6 @@ class EstadoApp extends ChangeNotifier {
         'categoria_id': t.categoria.id,
         'lugar': t.lugar,
         'cupo_maximo': t.cupoMaximo,
-        'horas_otorga': t.horasOtorga,
         'activo': t.activo,
         'instructor_id': t.instructor.id,
         'inscritos': t.inscritos,
@@ -1096,10 +1126,10 @@ class EstadoApp extends ChangeNotifier {
       for (final a in t.horarios) {
         for (final b in o.horarios) {
           if (a.traslapaCon(b)) {
-            final cuando = '${a.dia.corto} de ${b.horaInicio} a ${b.horaFin}';
+            final cuando = '{0} de {1} a {2}'.trp([a.dia.corto, b.horaInicio, b.horaFin]);
             return mismoInstr
-                ? '${t.instructor.nombreCompleto} ya imparte ${o.nombre} el $cuando'
-                : '${o.lugar} está ocupado por ${o.nombre} el $cuando';
+                ? '{0} ya imparte {1} el {2}'.trp([t.instructor.nombreCompleto, o.nombre, cuando])
+                : '{0} está ocupado por {1} el {2}'.trp([o.lugar, o.nombre, cuando]);
           }
         }
       }
@@ -1110,13 +1140,13 @@ class EstadoApp extends ChangeNotifier {
   /// Activa o desactiva un taller. Devuelve el error o null.
   Future<String?> cambiarActivoTaller(int id, bool activo) async {
     final idx = _talleres.indexWhere((t) => t.id == id);
-    if (idx < 0) return 'Error: no se encontró el taller';
+    if (idx < 0) return 'Error: no se encontró el taller'.tr;
     if (_talleres[idx].activo == activo) return null;
     try {
       await _db.from('talleres').update({'activo': activo}).eq('id', id);
     } catch (e) {
       debugPrint('ACTIVA: no se pudo cambiar el estado del taller: $e');
-      return 'Error: no se pudo guardar el cambio';
+      return 'Error: no se pudo guardar el cambio'.tr;
     }
     final nuevo = _talleres[idx].copyWith(activo: activo);
     _talleres[idx] = nuevo;
@@ -1132,13 +1162,12 @@ class EstadoApp extends ChangeNotifier {
   /// Elimina un taller. Se niega si tiene alumnos inscritos activos.
   Future<String?> eliminarTaller(int id) async {
     final idx = _talleres.indexWhere((t) => t.id == id);
-    if (idx < 0) return 'Error: no se encontró el taller';
+    if (idx < 0) return 'Error: no se encontró el taller'.tr;
     final activas = _inscripciones.where(
       (i) => i.taller.id == id && i.estado == EstadoInscripcion.activa,
     );
     if (activas.isNotEmpty) {
-      return 'Error: tiene ${activas.length} alumno(s) inscrito(s). '
-          'Mejor desactívalo.';
+      return 'Error: tiene {0} alumno(s) inscrito(s). Mejor desactívalo.'.trp([activas.length]);
     }
     try {
       // los avisos usan SET NULL; los borramos para no dejar avisos huérfanos
@@ -1146,7 +1175,7 @@ class EstadoApp extends ChangeNotifier {
       await _db.from('talleres').delete().eq('id', id);
     } catch (e) {
       debugPrint('ACTIVA: no se pudo eliminar el taller: $e');
-      return 'Error: no se pudo eliminar el taller';
+      return 'Error: no se pudo eliminar el taller'.tr;
     }
     final folios = _inscripciones
         .where((i) => i.taller.id == id)
@@ -1154,7 +1183,7 @@ class EstadoApp extends ChangeNotifier {
         .toList();
     _inscripciones.removeWhere((i) => i.taller.id == id);
     for (final f in folios) {
-      _horas.remove(f);
+      _sesiones.remove(f);
     }
     final avisosIds = _avisos
         .where((a) => a.tallerId == id)
@@ -1227,17 +1256,17 @@ class EstadoApp extends ChangeNotifier {
     if (a == null) {
       return (
         instructor: null,
-        error: 'Error: no se pudo abrir el almacenamiento',
+        error: 'Error: no se pudo abrir el almacenamiento'.tr,
       );
     }
     final mail = correo.trim().toLowerCase();
     if (existeCorreoInstructor(mail) || a.correoTomado(mail)) {
-      return (instructor: null, error: 'Error: ese correo ya está registrado');
+      return (instructor: null, error: 'Error: ese correo ya está registrado'.tr);
     }
     if (existeInstructor(nombre, paterno, materno)) {
       return (
         instructor: null,
-        error: 'Error: ya existe un instructor con ese nombre',
+        error: 'Error: ya existe un instructor con ese nombre'.tr,
       );
     }
     final c = CuentaGuardada(
@@ -1253,7 +1282,7 @@ class EstadoApp extends ChangeNotifier {
     a.ponerContrasena(c, contrasenaTemporal, temporal: true);
     final real = await a.agregar(c);
     if (real == null) {
-      return (instructor: null, error: 'Error: no se pudo guardar la cuenta');
+      return (instructor: null, error: 'Error: no se pudo guardar la cuenta'.tr);
     }
     notifyListeners();
     return (instructor: real.aInstructor(), error: null);
@@ -1271,11 +1300,11 @@ class EstadoApp extends ChangeNotifier {
     final a = _almacen;
     final c = a?.porId(id);
     if (a == null || c == null || c.rol != Rol.instructor) {
-      return 'Error: no se encontró al instructor';
+      return 'Error: no se encontró al instructor'.tr;
     }
     final mail = correo.trim().toLowerCase();
     if (a.correoTomado(mail, excepto: id)) {
-      return 'Error: ese correo ya está registrado';
+      return 'Error: ese correo ya está registrado'.tr;
     }
     c.nombre = nombre.trim();
     c.apellidoPaterno = paterno.trim();
@@ -1283,7 +1312,7 @@ class EstadoApp extends ChangeNotifier {
     c.correo = mail;
     c.especialidad = especialidad.trim();
     if (!await a.actualizar(c)) {
-      return 'Error: no se pudieron guardar los cambios';
+      return 'Error: no se pudieron guardar los cambios'.tr;
     }
     _reemplazarInstructorEnMemoria(c.aInstructor());
     notifyListeners();
@@ -1295,12 +1324,12 @@ class EstadoApp extends ChangeNotifier {
     final a = _almacen;
     final c = a?.porId(id);
     if (a == null || c == null || c.rol != Rol.instructor) {
-      return 'Error: no se encontró al instructor';
+      return 'Error: no se encontró al instructor'.tr;
     }
     if (c.activo == activo) return null;
     c.activo = activo;
     if (!await a.actualizar(c)) {
-      return 'Error: no se pudo guardar el cambio';
+      return 'Error: no se pudo guardar el cambio'.tr;
     }
     _reemplazarInstructorEnMemoria(c.aInstructor());
     notifyListeners();
@@ -1313,14 +1342,14 @@ class EstadoApp extends ChangeNotifier {
     final a = _almacen;
     final c = a?.porId(id);
     if (a == null || c == null || c.rol != Rol.instructor) {
-      return 'Error: no se encontró al instructor';
+      return 'Error: no se encontró al instructor'.tr;
     }
     final asignados = talleresDeInstructor(id);
     if (asignados.isNotEmpty) {
       final nombres = asignados.map((t) => t.nombre).join(', ');
-      return 'Error: tiene talleres asignados ($nombres). Reasígnalos antes de eliminar.';
+      return 'Error: tiene talleres asignados ({0}). Reasígnalos antes de eliminar.'.trp([nombres]);
     }
-    if (!await a.eliminar(c)) return 'Error: no se pudo eliminar al instructor';
+    if (!await a.eliminar(c)) return 'Error: no se pudo eliminar al instructor'.tr;
     notifyListeners();
     return null;
   }
@@ -1344,28 +1373,28 @@ class EstadoApp extends ChangeNotifier {
     final a = _almacen;
     final c = a?.porId(id);
     if (a == null || c == null || c.rol != Rol.instructor) {
-      return 'Error: este instructor no tiene cuenta de acceso';
+      return 'Error: este instructor no tiene cuenta de acceso'.tr;
     }
     a.ponerContrasena(c, temporal, temporal: true);
     return await a.actualizar(c)
         ? null
-        : 'Error: no se pudo guardar la contraseña';
+        : 'Error: no se pudo guardar la contraseña'.tr;
   }
 
   /// Asigna el taller al instructor (el taller solo tiene un instructor, así
   /// que si lo tenía otro, se le quita). Devuelve el error o null.
   Future<String?> asignarTaller(int instructorId, int tallerId) async {
     final inst = instructorPorId(instructorId);
-    if (inst == null) return 'Error: no se encontró al instructor';
-    if (!inst.activo) return 'Error: el instructor está desactivado';
+    if (inst == null) return 'Error: no se encontró al instructor'.tr;
+    if (!inst.activo) return 'Error: el instructor está desactivado'.tr;
     final t = tallerPorId(tallerId);
     if (t.instructor.id == instructorId) return null;
     final nuevo = t.copyWith(instructor: inst);
     final choque = conflictoHorario(nuevo);
-    if (choque != null) return 'Error: traslape de horario. $choque';
+    if (choque != null) return 'Error: traslape de horario. {0}'.trp([choque]);
     final guardado = await guardarTaller(nuevo);
     if (guardado == null) {
-      return 'Error: no se pudo guardar la asignación';
+      return 'Error: no se pudo guardar la asignación'.tr;
     }
     return null;
   }
@@ -1385,16 +1414,16 @@ class EstadoApp extends ChangeNotifier {
     String telefono = '',
   }) async {
     final a = _almacen;
-    if (a == null) return 'Error: no se pudo abrir el almacenamiento';
+    if (a == null) return 'Error: no se pudo abrir el almacenamiento'.tr;
     final mail = correo.trim().toLowerCase();
     final control = numeroControl.trim();
-    if (mail.isEmpty) return 'Error: el correo es obligatorio';
-    if (control.isEmpty) return 'Error: el número de control es obligatorio';
+    if (mail.isEmpty) return 'Error: el correo es obligatorio'.tr;
+    if (control.isEmpty) return 'Error: el número de control es obligatorio'.tr;
     if (a.correoTomado(mail)) {
-      return 'Error: ese correo ya está registrado';
+      return 'Error: ese correo ya está registrado'.tr;
     }
     if (a.controlTomado(control)) {
-      return 'Error: ese número de control ya está registrado';
+      return 'Error: ese número de control ya está registrado'.tr;
     }
     final c = CuentaGuardada(
       id: 0,
@@ -1411,7 +1440,7 @@ class EstadoApp extends ChangeNotifier {
     );
     a.ponerContrasena(c, contrasena);
     if (await a.agregar(c) == null) {
-      return 'Error: no se pudo guardar la cuenta';
+      return 'Error: no se pudo guardar la cuenta'.tr;
     }
     notifyListeners();
     return null;
@@ -1432,15 +1461,15 @@ class EstadoApp extends ChangeNotifier {
     final a = _almacen;
     final c = a?.porId(id);
     if (a == null || c == null || c.rol != Rol.alumno) {
-      return 'Error: no se encontró al alumno';
+      return 'Error: no se encontró al alumno'.tr;
     }
     final mail = correo.trim().toLowerCase();
     final control = numeroControl.trim();
     if (a.correoTomado(mail, excepto: id)) {
-      return 'Error: ese correo ya está registrado';
+      return 'Error: ese correo ya está registrado'.tr;
     }
     if (a.controlTomado(control, excepto: id)) {
-      return 'Error: ese número de control ya está registrado';
+      return 'Error: ese número de control ya está registrado'.tr;
     }
     final controlAntes = c.numeroControl;
     c.nombre = nombre.trim();
@@ -1452,7 +1481,7 @@ class EstadoApp extends ChangeNotifier {
     c.carrera = carrera.trim();
     c.telefono = telefono.trim();
     if (!await a.actualizar(c)) {
-      return 'Error: no se pudieron guardar los cambios';
+      return 'Error: no se pudieron guardar los cambios'.tr;
     }
     if (controlAntes.isNotEmpty && controlAntes != control) {
       _guardar((db) async {
@@ -1476,12 +1505,12 @@ class EstadoApp extends ChangeNotifier {
     final a = _almacen;
     final c = a?.porId(id);
     if (a == null || c == null || c.rol != Rol.alumno) {
-      return 'Error: no se encontró al alumno';
+      return 'Error: no se encontró al alumno'.tr;
     }
     if (c.activo == activo) return null;
     c.activo = activo;
     if (!await a.actualizar(c)) {
-      return 'Error: no se pudo guardar el cambio';
+      return 'Error: no se pudo guardar el cambio'.tr;
     }
     notifyListeners();
     return null;
@@ -1492,12 +1521,12 @@ class EstadoApp extends ChangeNotifier {
     final a = _almacen;
     final c = a?.porId(id);
     if (a == null || c == null || c.rol != Rol.alumno) {
-      return 'Error: no se encontró al alumno';
+      return 'Error: no se encontró al alumno'.tr;
     }
     a.ponerContrasena(c, temporal, temporal: true);
     return await a.actualizar(c)
         ? null
-        : 'Error: no se pudo guardar la contraseña';
+        : 'Error: no se pudo guardar la contraseña'.tr;
   }
 
   /// Elimina al alumno y sus inscripciones, ajustando los cupos ocupados.
@@ -1505,7 +1534,7 @@ class EstadoApp extends ChangeNotifier {
     final a = _almacen;
     final c = a?.porId(id);
     if (a == null || c == null || c.rol != Rol.alumno) {
-      return 'Error: no se encontró al alumno';
+      return 'Error: no se encontró al alumno'.tr;
     }
     final porTaller = <int, int>{};
     for (final i in _inscripciones) {
@@ -1513,10 +1542,10 @@ class EstadoApp extends ChangeNotifier {
         porTaller.update(i.taller.id, (v) => v + 1, ifAbsent: () => 1);
       }
     }
-    if (!await a.eliminar(c)) return 'Error: no se pudo eliminar al alumno';
+    if (!await a.eliminar(c)) return 'Error: no se pudo eliminar al alumno'.tr;
 
     _inscripciones.removeWhere((i) => i.alumno.id == id);
-    _horas.removeWhere((folio, _) {
+    _sesiones.removeWhere((folio, _) {
       return !_inscripciones.any((i) => i.folio == folio);
     });
     for (final e in porTaller.entries) {
@@ -1553,22 +1582,22 @@ class EstadoApp extends ChangeNotifier {
   }) async {
     final a = _almacen;
     if (a == null) {
-      return (cuenta: null, error: 'Error: no se pudo abrir el almacenamiento');
+      return (cuenta: null, error: 'Error: no se pudo abrir el almacenamiento'.tr);
     }
     final mail = correo.trim().toLowerCase();
     if (mail.isEmpty)
-      return (cuenta: null, error: 'Error: el correo es obligatorio');
+      return (cuenta: null, error: 'Error: el correo es obligatorio'.tr);
     if (!_correoValido.hasMatch(mail)) {
-      return (cuenta: null, error: 'Error: escribe un correo válido');
+      return (cuenta: null, error: 'Error: escribe un correo válido'.tr);
     }
     if (contrasena.trim().length < 8) {
       return (
         cuenta: null,
-        error: 'Error: la contraseña debe tener al menos 8 caracteres',
+        error: 'Error: la contraseña debe tener al menos 8 caracteres'.tr,
       );
     }
     if (a.correoTomado(mail)) {
-      return (cuenta: null, error: 'Error: ese correo ya está registrado');
+      return (cuenta: null, error: 'Error: ese correo ya está registrado'.tr);
     }
     final c = CuentaGuardada(
       id: 0,
@@ -1583,7 +1612,7 @@ class EstadoApp extends ChangeNotifier {
     a.ponerContrasena(c, contrasena.trim(), temporal: true);
     final real = await a.agregar(c);
     if (real == null) {
-      return (cuenta: null, error: 'Error: no se pudo guardar la cuenta');
+      return (cuenta: null, error: 'Error: no se pudo guardar la cuenta'.tr);
     }
     notifyListeners();
     return (cuenta: real, error: null);
@@ -1601,14 +1630,14 @@ class EstadoApp extends ChangeNotifier {
     final a = _almacen;
     final c = a?.porId(id);
     if (a == null || c == null || c.rol != Rol.admin) {
-      return 'Error: no se encontró al administrador';
+      return 'Error: no se encontró al administrador'.tr;
     }
     final mail = correo.trim().toLowerCase();
     if (!_correoValido.hasMatch(mail)) {
-      return 'Error: escribe un correo válido';
+      return 'Error: escribe un correo válido'.tr;
     }
     if (a.correoTomado(mail, excepto: id)) {
-      return 'Error: ese correo ya está registrado';
+      return 'Error: ese correo ya está registrado'.tr;
     }
     c.nombre = nombre.trim();
     c.apellidoPaterno = paterno.trim();
@@ -1616,7 +1645,7 @@ class EstadoApp extends ChangeNotifier {
     c.correo = mail;
     c.telefono = telefono.trim();
     if (!await a.actualizar(c)) {
-      return 'Error: no se pudieron guardar los cambios';
+      return 'Error: no se pudieron guardar los cambios'.tr;
     }
     if (admin.id == id) {
       admin = Administrador(
@@ -1638,23 +1667,23 @@ class EstadoApp extends ChangeNotifier {
     final a = _almacen;
     final c = a?.porId(id);
     if (a == null || c == null || c.rol != Rol.admin) {
-      return 'Error: no se encontró al administrador';
+      return 'Error: no se encontró al administrador'.tr;
     }
     if (c.activo == activo) return null;
     if (!activo) {
       if (id == admin.id) {
-        return 'Error: no puedes desactivar tu propia cuenta';
+        return 'Error: no puedes desactivar tu propia cuenta'.tr;
       }
       final otrosActivos = a.administradores
           .where((x) => x.activo && x.id != id)
           .length;
       if (otrosActivos == 0) {
-        return 'Error: debe quedar al menos un administrador activo';
+        return 'Error: debe quedar al menos un administrador activo'.tr;
       }
     }
     c.activo = activo;
     if (!await a.actualizar(c)) {
-      return 'Error: no se pudo guardar el cambio';
+      return 'Error: no se pudo guardar el cambio'.tr;
     }
     notifyListeners();
     return null;
@@ -1668,12 +1697,12 @@ class EstadoApp extends ChangeNotifier {
     final a = _almacen;
     final c = a?.porId(id);
     if (a == null || c == null || c.rol != Rol.admin) {
-      return 'Error: no se encontró al administrador';
+      return 'Error: no se encontró al administrador'.tr;
     }
     a.ponerContrasena(c, temporal, temporal: true);
     return await a.actualizar(c)
         ? null
-        : 'Error: no se pudo guardar la contraseña';
+        : 'Error: no se pudo guardar la contraseña'.tr;
   }
 
   /// Elimina a otro administrador. No permite eliminarse a sí mismo ni dejar
@@ -1682,16 +1711,16 @@ class EstadoApp extends ChangeNotifier {
     final a = _almacen;
     final c = a?.porId(id);
     if (a == null || c == null || c.rol != Rol.admin) {
-      return 'Error: no se encontró al administrador';
+      return 'Error: no se encontró al administrador'.tr;
     }
     if (id == admin.id) {
-      return 'Error: no puedes eliminar tu propia cuenta';
+      return 'Error: no puedes eliminar tu propia cuenta'.tr;
     }
     if (a.administradores.length <= 1) {
-      return 'Error: debe quedar al menos un administrador';
+      return 'Error: debe quedar al menos un administrador'.tr;
     }
     if (!await a.eliminar(c)) {
-      return 'Error: no se pudo eliminar al administrador';
+      return 'Error: no se pudo eliminar al administrador'.tr;
     }
     notifyListeners();
     return null;
@@ -1715,15 +1744,15 @@ class EstadoApp extends ChangeNotifier {
       await _db.from('reportes').delete().not('fecha', 'is', null);
     } catch (e) {
       debugPrint('ACTIVA: no se pudo borrar todo: $e');
-      return 'Error: no se pudo borrar todo en Supabase';
+      return 'Error: no se pudo borrar todo en Supabase'.tr;
     }
 
     _talleres.clear();
     _inscripciones.clear();
     _favoritos.clear();
     _bajas.clear();
-    _horas.clear();
-    _horasOtros.clear();
+    _sesiones.clear();
+    _sesionesOtros.clear();
     _avisos.clear();
     _avisosLeidos.clear();
     _avisosArchivados.clear();
