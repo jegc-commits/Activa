@@ -90,16 +90,63 @@ class EstadoSesion extends ChangeNotifier {
   }
 
   // ---- fotos ----
-  final Map<Rol, Uint8List> _fotos = {};
-  Uint8List? fotoDe(Rol r) => _fotos[r];
-  void guardarFoto(Rol r, Uint8List bytes) {
-    _fotos[r] = bytes;
+  // Se guardan por id de cuenta para que, al cerrar sesión y entrar con otra
+  // persona del mismo rol, no se quede la foto anterior. La foto vive en
+  // Supabase (usuarios.foto) y se carga al iniciar sesión.
+  final Map<int, Uint8List> _fotos = {};
+
+  CuentaGuardada? _cuentaDeRol(Rol r) {
+    final c = cuentaActual;
+    return (c != null && c.rol == r) ? c : null;
+  }
+
+  Uint8List? fotoDe(Rol r) {
+    final c = _cuentaDeRol(r);
+    if (c == null) return null;
+    return _fotos[c.id];
+  }
+
+  /// Carga la foto guardada de la cuenta que acaba de entrar.
+  Future<void> _cargarFotoDeCuenta(CuentaGuardada c) async {
+    final a = _almacen;
+    if (a == null) return;
+    final bytes = await a.cargarFotoPerfil(c.id);
+    // Si mientras tanto cambió la cuenta, no se guarda la foto vieja.
+    if (bytes == null || cuentaActual?.id != c.id) return;
+    _fotos[c.id] = bytes;
     notifyListeners();
   }
 
-  void quitarFoto(Rol r) {
-    _fotos.remove(r);
+  /// Guarda la foto de perfil de la cuenta actual. Devuelve el texto del
+  /// error, o null si todo salió bien.
+  Future<String?> guardarFoto(Rol r, Uint8List bytes) async {
+    final a = _almacen;
+    final c = _cuentaDeRol(r);
+    if (a == null || c == null) {
+      return 'Error: no se pudo guardar la foto'.tr;
+    }
+    if (!await a.guardarFotoPerfil(c.id, bytes)) {
+      return 'Error: no se pudo guardar la foto'.tr;
+    }
+    _fotos[c.id] = bytes;
     notifyListeners();
+    return null;
+  }
+
+  /// Quita la foto de perfil de la cuenta actual. Devuelve el texto del
+  /// error, o null si todo salió bien.
+  Future<String?> quitarFoto(Rol r) async {
+    final a = _almacen;
+    final c = _cuentaDeRol(r);
+    if (a == null || c == null) {
+      return 'Error: no se pudo quitar la foto'.tr;
+    }
+    if (!await a.eliminarFotoPerfil(c.id)) {
+      return 'Error: no se pudo quitar la foto'.tr;
+    }
+    _fotos.remove(c.id);
+    notifyListeners();
+    return null;
   }
 
   // ================= CUENTAS GUARDADAS =================
@@ -124,6 +171,7 @@ class EstadoSesion extends ChangeNotifier {
     rol = c.rol;
     cuentaActual = c;
     _usuarios[c.rol] = c.usuario;
+    unawaited(_cargarFotoDeCuenta(c));
     notifyListeners();
     return ResultadoAcceso(EstadoAcceso.ok, cuenta: c);
   }
@@ -134,7 +182,8 @@ class EstadoSesion extends ChangeNotifier {
   ResultadoAcceso iniciarSesionConCorreoGoogle(String correo) {
     final a = _almacen;
     final c = a?.buscarAcceso(correo);
-    if (a == null || c == null) return ResultadoAcceso(EstadoAcceso.noEncontrado);
+    if (a == null || c == null)
+      return ResultadoAcceso(EstadoAcceso.noEncontrado);
     if (!c.activo) return ResultadoAcceso(EstadoAcceso.desactivado);
     if (c.debeCambiarContrasena) {
       cuentaPendiente = c;
@@ -143,6 +192,7 @@ class EstadoSesion extends ChangeNotifier {
     rol = c.rol;
     cuentaActual = c;
     _usuarios[c.rol] = c.usuario;
+    unawaited(_cargarFotoDeCuenta(c));
     notifyListeners();
     return ResultadoAcceso(EstadoAcceso.ok, cuenta: c);
   }
@@ -181,6 +231,7 @@ class EstadoSesion extends ChangeNotifier {
     cuentaActual = c;
     _usuarios[c.rol] = c.usuario;
     cuentaPendiente = null;
+    unawaited(_cargarFotoDeCuenta(c));
     notifyListeners();
     return c;
   }
@@ -287,7 +338,8 @@ class EstadoSesion extends ChangeNotifier {
     return '${nombre.substring(0, 2)}****${nombre.substring(nombre.length - 2)}@${partes[1]}';
   }
 
-  String _generarCodigo() => (Random.secure().nextInt(900000) + 100000).toString();
+  String _generarCodigo() =>
+      (Random.secure().nextInt(900000) + 100000).toString();
 
   /// Busca la cuenta por usuario, correo o número de control, genera un
   /// código de 6 dígitos con vigencia de 10 minutos y lo manda por correo
@@ -390,7 +442,8 @@ class EstadoSesion extends ChangeNotifier {
   Future<String?> guardarContrasenaRecuperada(String nueva) async {
     final a = _almacen;
     final c = _cuentaRecuperacion;
-    if (a == null || c == null) return 'Error: la sesión de recuperación expiró'.tr;
+    if (a == null || c == null)
+      return 'Error: la sesión de recuperación expiró'.tr;
     a.ponerContrasena(c, nueva);
     if (!await a.guardar()) {
       return 'Error: no se pudo guardar la contraseña nueva'.tr;
@@ -416,6 +469,7 @@ class EstadoSesion extends ChangeNotifier {
     cuentaPendiente = null;
     cuentaActual = null;
     _usuarios.clear();
+    _fotos.clear();
     notifyListeners();
   }
 }

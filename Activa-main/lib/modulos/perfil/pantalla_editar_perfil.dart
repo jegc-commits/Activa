@@ -110,7 +110,15 @@ class _EstadoEditarPerfilGeneral extends State<PantallaEditarPerfilGeneral> {
         icono: Icons.delete_outline_rounded,
         peligro: true,
       );
-      if (ok && mounted) ses.quitarFoto(_rol);
+      if (ok && mounted) {
+        final error = await ses.quitarFoto(_rol);
+        if (!mounted) return;
+        if (error != null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            avisoSnack(content: Text(error), tipo: TipoToast.error),
+          );
+        }
+      }
     } else {
       context.push('/perfil/foto?fuente=$r'); // abre cámara o galería directo
     }

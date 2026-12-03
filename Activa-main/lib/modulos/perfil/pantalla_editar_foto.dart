@@ -223,10 +223,18 @@ class _EstadoPantallaEditarFoto extends State<PantallaEditarFoto> {
       if (!mounted) return;
 
       final messenger = ScaffoldMessenger.of(context);
-      context.read<EstadoSesion>().guardarFoto(
+      final error = await context.read<EstadoSesion>().guardarFoto(
         _rol,
         datos.buffer.asUint8List(),
       );
+      if (!mounted) return;
+      if (error != null) {
+        setState(() => _guardando = false);
+        messenger.showSnackBar(
+          avisoSnack(content: Text(error), tipo: TipoToast.error),
+        );
+        return;
+      }
       context.pop();
       messenger.showSnackBar(
         avisoSnack(content: Text('Foto de perfil actualizada'.tr)),
@@ -305,12 +313,18 @@ class _EstadoPantallaEditarFoto extends State<PantallaEditarFoto> {
                 icono: Icons.delete_outline_rounded,
                 peligro: true,
               );
-              if (!ok || !context.mounted) return;
-              context.read<EstadoSesion>().quitarFoto(_rol);
+              if (!ok || !mounted) return;
+              final error = await context.read<EstadoSesion>().quitarFoto(_rol);
+              if (!mounted) return;
               ScaffoldMessenger.of(context).showSnackBar(
-                avisoSnack(
-                  content: Text('Foto eliminada, cambios guardados'.tr),
-                ),
+                error == null
+                    ? avisoSnack(
+                        content: Text('Foto eliminada, cambios guardados'.tr),
+                      )
+                    : avisoSnack(
+                        content: Text(error),
+                        tipo: TipoToast.error,
+                      ),
               );
             },
           ),

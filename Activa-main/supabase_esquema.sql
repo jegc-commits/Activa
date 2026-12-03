@@ -49,7 +49,8 @@ create table if not exists public.usuarios (
   activo                  boolean not null default true,
   debe_cambiar_contrasena boolean not null default false,
   sal                     text not null default '',
-  hash                    text not null default ''
+  hash                    text not null default '',
+  foto                    bytea
 );
 
 -- Por si la tabla ya existía con un esquema viejo:
@@ -68,6 +69,8 @@ alter table public.usuarios add column if not exists activo boolean not null def
 alter table public.usuarios add column if not exists debe_cambiar_contrasena boolean not null default false;
 alter table public.usuarios add column if not exists sal text not null default '';
 alter table public.usuarios add column if not exists hash text not null default '';
+-- Foto de perfil (se guarda como bytes de la imagen recortada)
+alter table public.usuarios add column if not exists foto bytea;
 
 create index if not exists usuarios_correo_idx on public.usuarios (lower(correo));
 create index if not exists usuarios_control_idx on public.usuarios (numero_control);

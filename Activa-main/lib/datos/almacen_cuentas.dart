@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../modelos/enums.dart';
 import '../modelos/usuario.dart';
+import 'bd/fotos_bd.dart';
 import 'bd/seguridad.dart';
 
 class CuentaGuardada {
@@ -162,15 +163,25 @@ class AlmacenCuentas {
   int _siguienteId;
   Future<bool> _cola = Future.value(true);
 
+  /// Columnas de la cuenta sin la foto. La foto se pide aparte solo para la
+  /// cuenta que inició sesión, para no descargar las fotos de todo el mundo
+  /// cada vez que arranca la app.
+  static const _columnasCuenta =
+      'id,rol,usuario,correo,nombre,apellido_paterno,apellido_materno,'
+      'telefono,especialidad,numero_control,grupo,carrera,activo,'
+      'debe_cambiar_contrasena,sal,hash';
+
   static Future<AlmacenCuentas> cargar() async {
     final db = Supabase.instance.client;
     try {
       final filas = await db
           .from('usuarios')
-          .select()
+          .select(_columnasCuenta)
           .order('id', ascending: true)
           .timeout(const Duration(seconds: 8));
-      final lista = List<Map<String, dynamic>>.from(filas).map(CuentaGuardada.desdeMapa).toList();
+      final lista = List<Map<String, dynamic>>.from(filas)
+          .map(CuentaGuardada.desdeMapa)
+          .toList();
       final maxId = lista.fold<int>(0, (a, c) => c.id > a ? c.id : a);
       return AlmacenCuentas._(lista, maxId + 1, db);
     } catch (e) {
@@ -186,10 +197,9 @@ class AlmacenCuentas {
     _cola = _cola.then((_) async {
       try {
         for (final c in _cuentas) {
-          await _db.from('usuarios').upsert(
-            c.aMapaSupabase(),
-            onConflict: 'id',
-          );
+          await _db
+              .from('usuarios')
+              .upsert(c.aMapaSupabase(), onConflict: 'id');
         }
         return true;
       } catch (e) {
@@ -232,18 +242,62 @@ class AlmacenCuentas {
     try {
       final filas = await _db
           .from('usuarios')
-          .select()
+          .select(_columnasCuenta)
           .order('id', ascending: true)
           .timeout(const Duration(seconds: 8));
-      final lista = List<Map<String, dynamic>>.from(
-        filas,
-      ).map(CuentaGuardada.desdeMapa).toList();
+      final lista = List<Map<String, dynamic>>.from(filas)
+          .map(CuentaGuardada.desdeMapa)
+          .toList();
       _cuentas
         ..clear()
         ..addAll(lista);
       _siguienteId = lista.fold<int>(0, (a, c) => c.id > a ? c.id : a) + 1;
     } catch (e) {
       debugPrint('No se pudieron recargar las cuentas desde Supabase: $e');
+    }
+  }
+
+  // ================= FOTO DE PERFIL =================
+  // Se guarda en la columna `foto bytea` de la tabla `usuarios`. Se consulta
+  // aparte para no bajar todas las fotos al cargar las cuentas.
+
+  /// Foto de perfil guardada de una cuenta (null si no tiene).
+  Future<Uint8List?> cargarFotoPerfil(int id) async {
+    try {
+      final fila = await _db
+          .from('usuarios')
+          .select('foto')
+          .eq('id', id)
+          .maybeSingle();
+      return fotoDesdeBytea(fila?['foto']);
+    } catch (e) {
+      debugPrint('No se pudo leer la foto de perfil en Supabase: $e');
+      return null;
+    }
+  }
+
+  /// Guarda (o reemplaza) la foto de perfil de una cuenta.
+  Future<bool> guardarFotoPerfil(int id, Uint8List bytes) async {
+    try {
+      await _db
+          .from('usuarios')
+          .update({'foto': fotoABytea(bytes)})
+          .eq('id', id);
+      return true;
+    } catch (e) {
+      debugPrint('No se pudo guardar la foto de perfil en Supabase: $e');
+      return false;
+    }
+  }
+
+  /// Quita la foto de perfil de una cuenta.
+  Future<bool> eliminarFotoPerfil(int id) async {
+    try {
+      await _db.from('usuarios').update({'foto': null}).eq('id', id);
+      return true;
+    } catch (e) {
+      debugPrint('No se pudo quitar la foto de perfil en Supabase: $e');
+      return false;
     }
   }
 

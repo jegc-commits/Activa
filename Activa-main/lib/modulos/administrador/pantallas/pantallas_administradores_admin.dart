@@ -34,9 +34,15 @@ class _EstadoPantallaAdministradores extends State<PantallaAdministradores> {
     super.dispose();
   }
 
-  // Pide la contraseña del admin AFECTADO (no la del que está logueado).
-  Future<bool> _pedirContrasena(CuentaGuardada c) async {
+  // Pide la contraseña del administrador que tiene la sesión abierta.
+  // Antes se pedía la contraseña del administrador afectado, pero eso era
+  // inseguro: al restablecerle la contraseña, quien la restablece ya la
+  // conoce y podía borrar la cuenta. Ahora cada acción sensible se confirma
+  // con la contraseña de quien la está haciendo (re-autenticación).
+  Future<bool> _pedirMiContrasena({String? accion}) async {
     final s = context.read<EstadoApp>();
+    final yo = s.admin;
+    if (yo.id == 0) return false;
     final ctrl = TextEditingController();
     String? error;
     bool ver = false;
@@ -45,74 +51,100 @@ class _EstadoPantallaAdministradores extends State<PantallaAdministradores> {
       context: context,
       barrierDismissible: false,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, set) => AlertDialog(
-          backgroundColor: Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(28),
-          ),
-          title: Text(
-            'Confirmar con contraseña'.tr,
-            style: TextStyle(
-              fontWeight: FontWeight.w800,
-              color: ColoresApp.navy,
+        builder: (ctx, set) {
+          Future<void> validar() async {
+            if (validando) return;
+            set(() {
+              validando = true;
+              error = null;
+            });
+            final valida = await s.verificarContrasenaAdministrador(
+              yo.id,
+              ctrl.text,
+            );
+            if (!ctx.mounted) return;
+            if (valida) {
+              Navigator.of(ctx).pop(true);
+            } else {
+              set(() {
+                validando = false;
+                error = 'Contraseña incorrecta'.tr;
+              });
+            }
+          }
+
+          return AlertDialog(
+            backgroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(28),
             ),
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Escribe la contraseña de {0}.'.trp([c.nombreCompleto])),
-              const SizedBox(height: 12),
-              TextField(
-                controller: ctrl,
-                obscureText: !ver,
-                autofocus: true,
-                decoration: InputDecoration(
-                  hintText: 'Contraseña'.tr,
-                  errorText: error,
-                  suffixIcon: IconButton(
-                    icon: Icon(ver ? Icons.visibility_off : Icons.visibility),
-                    onPressed: () => set(() => ver = !ver),
-                  ),
+            title: Text(
+              'Confirma tu contraseña'.tr,
+              style: TextStyle(
+                fontWeight: FontWeight.w800,
+                color: ColoresApp.navy,
+              ),
+            ),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  accion == null
+                      ? 'Escribe la contraseña de tu cuenta para continuar.'.tr
+                      : 'Para {0}, escribe la contraseña de tu cuenta.'.trp([
+                          accion,
+                        ]),
                 ),
+                const SizedBox(height: 6),
+                Text(
+                  yo.nombreCompleto,
+                  style: TextStyle(fontSize: 12, color: ColoresApp.muted),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: ctrl,
+                  obscureText: !ver,
+                  autofocus: true,
+                  decoration: InputDecoration(
+                    hintText: 'Contraseña'.tr,
+                    errorText: error,
+                    suffixIcon: IconButton(
+                      icon: Icon(ver ? Icons.visibility_off : Icons.visibility),
+                      onPressed: () => set(() => ver = !ver),
+                    ),
+                  ),
+                  onSubmitted: (_) => validar(),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: validando
+                    ? null
+                    : () => Navigator.of(ctx).pop(false),
+                child: Text('Cancelar'.tr),
+              ),
+              FilledButton(
+                onPressed: validando ? null : validar,
+                child: Text('Confirmar'.tr),
               ),
             ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: validando ? null : () => Navigator.of(ctx).pop(false),
-              child: Text('Cancelar'.tr),
-            ),
-            FilledButton(
-              onPressed: validando
-                  ? null
-                  : () async {
-                      set(() => validando = true);
-                      final valida = await s.verificarContrasenaAdministrador(
-                        c.id,
-                        ctrl.text,
-                      );
-                      if (!ctx.mounted) return;
-                      if (valida) {
-                        Navigator.of(ctx).pop(true);
-                      } else {
-                        set(() {
-                          validando = false;
-                          error = 'Contraseña incorrecta'.tr;
-                        });
-                      }
-                    },
-              child: Text('Confirmar'.tr),
-            ),
-          ],
-        ),
+          );
+        },
       ),
     );
+    // El diálogo todavía se anima al cerrarse; si el controlador se libera
+    // de inmediato, el TextField lo vuelve a usar y truena. Se libera un
+    // poco después de que termina la animación.
+    Future<void>.delayed(const Duration(milliseconds: 500), ctrl.dispose);
     return ok == true;
   }
 
   Future<void> _editar(CuentaGuardada c) async {
-    final ok = await _pedirContrasena(c);
+    final ok = await _pedirMiContrasena(
+      accion: 'editar a {0}'.trp([c.nombreCompleto]),
+    );
     if (!ok || !mounted) return;
     context.push('/admin/administradores/${c.id}/editar');
   }
@@ -134,7 +166,14 @@ class _EstadoPantallaAdministradores extends State<PantallaAdministradores> {
       peligro: !activar,
     );
     if (!ok || !mounted) return;
-    if (!await _pedirContrasena(c) || !mounted) return;
+    if (!await _pedirMiContrasena(
+          accion: activar
+              ? 'activar a {0}'.trp([c.nombreCompleto])
+              : 'desactivar a {0}'.trp([c.nombreCompleto]),
+        ) ||
+        !mounted) {
+      return;
+    }
     final error = await s.cambiarActivoAdministrador(c.id, activar);
     if (!mounted) return;
     msg.showSnackBar(
@@ -162,7 +201,12 @@ class _EstadoPantallaAdministradores extends State<PantallaAdministradores> {
       peligro: true,
     );
     if (!ok || !mounted) return;
-    if (!await _pedirContrasena(c) || !mounted) return;
+    if (!await _pedirMiContrasena(
+          accion: 'restablecer la contraseña de {0}'.trp([c.nombreCompleto]),
+        ) ||
+        !mounted) {
+      return;
+    }
     final temporal = AlmacenCuentas.generarTemporal();
     final error = await s.restablecerContrasenaAdministrador(c.id, temporal);
     if (!mounted) return;
@@ -194,7 +238,7 @@ class _EstadoPantallaAdministradores extends State<PantallaAdministradores> {
       peligro: true,
     );
     if (!ok || !mounted) return;
-    if (!await _pedirContrasena(c) || !mounted) return;
+    if (!await _confirmarEliminacion(c) || !mounted) return;
     final error = await s.eliminarAdministrador(c.id);
     if (!mounted) return;
     msg.showSnackBar(
@@ -203,6 +247,137 @@ class _EstadoPantallaAdministradores extends State<PantallaAdministradores> {
         tipo: error == null ? TipoToast.exito : TipoToast.error,
       ),
     );
+  }
+
+  // Para eliminar se pide escribir el usuario exacto y la contraseña del
+  // administrador que está haciendo la acción. Así no basta con conocer o
+  // restablecer la contraseña de la cuenta afectada.
+  Future<bool> _confirmarEliminacion(CuentaGuardada c) async {
+    final s = context.read<EstadoApp>();
+    final yo = s.admin;
+    if (yo.id == 0) return false;
+    final usuarioCtrl = TextEditingController();
+    final passCtrl = TextEditingController();
+    String? errorUsuario;
+    String? errorPass;
+    bool ver = false;
+    bool validando = false;
+    final ok = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, set) {
+          Future<void> validar() async {
+            if (validando) return;
+            final escrito = usuarioCtrl.text
+                .trim()
+                .replaceFirst('@', '')
+                .toLowerCase();
+            if (escrito != c.usuario.toLowerCase()) {
+              set(
+                () => errorUsuario =
+                    'Escribe el usuario exacto: @${c.usuario}'.tr,
+              );
+              return;
+            }
+            set(() {
+              validando = true;
+              errorUsuario = null;
+              errorPass = null;
+            });
+            final valida = await s.verificarContrasenaAdministrador(
+              yo.id,
+              passCtrl.text,
+            );
+            if (!ctx.mounted) return;
+            if (valida) {
+              Navigator.of(ctx).pop(true);
+            } else {
+              set(() {
+                validando = false;
+                errorPass = 'Contraseña incorrecta'.tr;
+              });
+            }
+          }
+
+          return AlertDialog(
+            backgroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(28),
+            ),
+            title: Text(
+              'Eliminar administrador'.tr,
+              style: TextStyle(
+                fontWeight: FontWeight.w800,
+                color: ColoresApp.navy,
+              ),
+            ),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Para eliminar a {0}, escribe su usuario y la contraseña de tu cuenta.'.trp([
+                      c.nombreCompleto,
+                    ]),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: usuarioCtrl,
+                    autocorrect: false,
+                    decoration: InputDecoration(
+                      labelText: 'Usuario a eliminar'.tr,
+                      hintText: '@${c.usuario}',
+                      errorText: errorUsuario,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: passCtrl,
+                    obscureText: !ver,
+                    decoration: InputDecoration(
+                      labelText: 'Tu contraseña'.tr,
+                      hintText: yo.nombreCompleto,
+                      errorText: errorPass,
+                      suffixIcon: IconButton(
+                        icon: Icon(
+                          ver ? Icons.visibility_off : Icons.visibility,
+                        ),
+                        onPressed: () => set(() => ver = !ver),
+                      ),
+                    ),
+                    onSubmitted: (_) => validar(),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: validando
+                    ? null
+                    : () => Navigator.of(ctx).pop(false),
+                child: Text('Cancelar'.tr),
+              ),
+              FilledButton(
+                onPressed: validando ? null : validar,
+                style: FilledButton.styleFrom(
+                  backgroundColor: ColoresApp.danger,
+                ),
+                child: Text('Eliminar'.tr),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+    // Igual que arriba: esperar a que termine la animación antes de liberar
+    // los controladores que usan los TextField del diálogo.
+    Future<void>.delayed(const Duration(milliseconds: 500), () {
+      usuarioCtrl.dispose();
+      passCtrl.dispose();
+    });
+    return ok == true;
   }
 
   @override

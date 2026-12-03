@@ -119,7 +119,7 @@ En Android/iOS se puede ver con el explorador de archivos del dispositivo
 | `favoritos` | Talleres favoritos |
 | `bajas` | Bajas por taller |
 | `reportes` | Historial de reportes generados |
-| `usuarios` | Cuentas de acceso (sal + hash SHA-256) |
+| `usuarios` | Cuentas de acceso (sal + hash SHA-256 y foto de perfil) |
 | `contadores` | Consecutivos de folios, ids, etc. |
 
 ## Cómo está conectada

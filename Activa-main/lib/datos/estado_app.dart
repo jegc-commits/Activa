@@ -12,6 +12,7 @@ import '../modelos/usuario.dart';
 import '../modelos/comunicacion.dart';
 import '../nucleo/servicios/notificaciones.dart';
 import 'almacen_cuentas.dart';
+import 'bd/fotos_bd.dart';
 import '../nucleo/utilidades/traducciones.dart';
 
 class EstadoApp extends ChangeNotifier {
@@ -171,6 +172,7 @@ class EstadoApp extends ChangeNotifier {
               horarios: horariosPorTaller[tId] ?? const [],
               aprendizajes: aprendizajesPorTaller[tId] ?? const [],
               inscritos: _aInt(r['inscritos']),
+              foto: fotoDesdeBytea(r['foto']),
             );
           }),
         );
@@ -1068,6 +1070,7 @@ class EstadoApp extends ChangeNotifier {
         'activo': t.activo,
         'instructor_id': t.instructor.id,
         'inscritos': t.inscritos,
+        'foto': t.foto == null ? null : fotoABytea(t.foto!),
       };
       if (esNuevo) {
         final fila = await _db.from('talleres').insert(datos).select().single();
@@ -1716,8 +1719,11 @@ class EstadoApp extends ChangeNotifier {
     if (id == admin.id) {
       return 'Error: no puedes eliminar tu propia cuenta'.tr;
     }
-    if (a.administradores.length <= 1) {
-      return 'Error: debe quedar al menos un administrador'.tr;
+    final activosRestantes = a.administradores
+        .where((x) => x.activo && x.id != id)
+        .length;
+    if (activosRestantes == 0) {
+      return 'Error: debe quedar al menos un administrador activo'.tr;
     }
     if (!await a.eliminar(c)) {
       return 'Error: no se pudo eliminar al administrador'.tr;
