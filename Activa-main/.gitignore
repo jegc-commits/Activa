@@ -59,3 +59,7 @@ activa_datos_prueba.sqlite
 *.sqlite-journal
 *.sqlite-wal
 *.sqlite-shm
+
+
+*.jks
+keystore.properties
