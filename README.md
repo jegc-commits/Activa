@@ -395,7 +395,7 @@ Si una contraseña o llave llegó a subirse, no basta con borrar el archivo en u
 
 ---
 
-## Solución de problemas
+## Solución de problema
 
 | Problema | Causa y solución |
 |---|---|
@@ -427,7 +427,7 @@ Si una contraseña o llave llegó a subirse, no basta con borrar el archivo en u
 
 ---
 
-## Documentación adicional
+## Documentació
 
 | Archivo | Contenido |
 |---|---|
