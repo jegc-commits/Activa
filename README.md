@@ -14,7 +14,7 @@ Proyecto de la asignatura **Desarrollo de Aplicaciones Móviles** (Ingeniería e
 
 | | |
 |---|---|
-| **Equipo** | María Guadalupe Rodríguez Bárcenas · José Emmanuel García Calvillo |
+| **Equipo** | María Guadalupe Rodríguez Bárcenas y  José Emmanuel García Calvillo |
 | **Docente** | Anastacio Rodríguez García |
 | **Versión** | 1.0.0 (compilación 1) |
 | **Identificador Android** | `mx.utng.activa` |
@@ -46,7 +46,7 @@ Proyecto de la asignatura **Desarrollo de Aplicaciones Móviles** (Ingeniería e
 
 ## Descarga rápida
 
-| Qué | Dónde |
+| Qué | Dnde |
 |---|---|
 | APK para Android (versión 1.0.0) | https://github.com/jegc-commits/Activa/releases/download/v1.0.0/ACTIVA-v1.0.0.apk |
 | Todas las versiones | https://github.com/jegc-commits/Activa/releases |
