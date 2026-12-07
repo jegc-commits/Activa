@@ -148,20 +148,34 @@ class Documentos {
     ],
   );
 
-  static Future<void> _guardar(
+    static Future<void> _guardar(
     Uint8List bytes,
     String nombre,
     String ext,
     MimeType tipo,
   ) async {
-    final ruta = await FileSaver.instance.saveFile(
-      name: nombre,
-      bytes: bytes,
-      fileExtension: ext,
-      mimeType: tipo,
-    );
-    ultimaRuta = ruta;
-    debugPrint('ACTIVA: archivo guardado en $ruta');
+    try {
+      // Carpeta Descargas del celular (se ve en Archivos > Descargas).
+      // En la web dispara la descarga normal del navegador.
+      final ruta = await FileSaver.instance.saveToDownloads(
+        name: nombre,
+        bytes: bytes,
+        fileExtension: ext,
+        mimeType: tipo,
+      );
+      ultimaRuta = 'Descargas';
+      debugPrint('ACTIVA: archivo guardado en Descargas ($ruta)');
+    } catch (e) {
+      // Respaldo por si el celular no deja escribir en Descargas
+      debugPrint('ACTIVA: no se pudo usar Descargas, se usa el respaldo: $e');
+      final ruta = await FileSaver.instance.saveFile(
+        name: nombre,
+        bytes: bytes,
+        fileExtension: ext,
+        mimeType: tipo,
+      );
+      ultimaRuta = ruta;
+    }
   }
 
   /// Guarda en el dispositivo un PDF ya hecho (por ejemplo, los manuales).
