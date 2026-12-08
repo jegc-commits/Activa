@@ -62,4 +62,4 @@ activa_datos_prueba.sqlite
 
 
 *.jks
-keystore.properties
+keystore.properties*.apk
